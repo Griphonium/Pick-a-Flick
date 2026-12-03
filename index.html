@@ -162,7 +162,7 @@ body{font-size:17px}
 h1{font-size:2.3rem;margin:0}.sub{margin:0}
 main{max-width:1760px;padding:28px clamp(16px,3vw,56px) 60px}
 .desc{max-width:960px;margin:0 auto 22px}
-.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .sl{height:min(52vh,480px)}.cap{left:36px;bottom:32px;max-width:55%}.cap .t{font-size:2rem!important}
 .duel{max-width:980px;margin:22px auto;grid-template-columns:1fr auto 1fr;gap:28px;align-items:center}
 .vs{display:grid;place-items:center;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.12em}
@@ -221,8 +221,31 @@ footer a{color:var(--hbhi)}
 .rkn{position:absolute;top:6px;left:6px;z-index:1;background:rgba(5,10,30,.85);color:#fff;font-weight:800;border-radius:6px;padding:0 9px;font-size:1.15rem}
 .sgp{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.sgp:has(.sgv){flex-basis:100%}
 .sgv{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 2px 12px;border-left:2px solid var(--line)}
-.sx{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;width:28px;height:30px;cursor:pointer;font:inherit}
+.sx{flex:none;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;width:28px;height:30px;cursor:pointer;font:inherit}
 .sv[aria-pressed="mixed"]{border-color:var(--hbhi);box-shadow:inset 0 0 0 1px var(--hbhi)}
+.hs{gap:8px}.row-p{gap:8px}.fg{gap:10px}.grid{gap:12px}
+.flag{width:auto;border-radius:2px;display:inline-block;vertical-align:middle;box-shadow:0 0 0 1px rgba(128,128,128,.35)}
+.cfl{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:400}
+.cp{position:relative;display:inline-block}
+.cpb{display:inline-flex;align-items:center;gap:8px;min-width:210px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.cpl{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:100%;max-height:260px;overflow-y:auto;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.cpo{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:7px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.cpo:hover,.cpo[aria-selected="true"]{background:var(--surf2)}button.cpo:hover{transform:none}
+.wtw .cpl{left:auto;right:0}
+.cfd .cp,.filters .cp{display:block}.cfd .cpb,.filters .cpb{width:100%}
+.cfd .cpl{position:static;box-shadow:none;margin-top:6px;max-height:220px}
+.pw{position:relative;display:block;width:100%}.pw .pp{border-radius:10px}
+.ovt{position:absolute;left:0;right:0;bottom:0;padding:36px 8px 8px;background:linear-gradient(0deg,rgba(5,10,30,.95),rgba(5,10,30,0));border-radius:0 0 10px 10px;text-align:left;display:flex;flex-direction:column;gap:1px}
+.ovt .t{color:#fff;font-size:.84rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ovt .meta{color:#c9d4f0;font-size:.74rem}
+.tc{flex:1 0 92px;max-width:190px;width:auto}
+.clab{position:absolute;top:12px;left:14px;z-index:2;background:rgba(5,10,30,.78);color:#fff;font-weight:800;padding:4px 12px;border-radius:8px}
+.cklist{display:flex;flex-direction:column;max-height:340px;overflow-y:auto;padding-right:4px}
+.ckg{border-bottom:1px solid var(--line)}.ckr{display:flex;align-items:center;gap:6px}
+.ckl{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;padding:6px 4px;border-radius:6px}.ckl:hover{background:var(--surf2)}
+.ckl input{width:18px;height:18px;accent-color:var(--hbhi);flex:none}
+.ckl img,.nologo{width:26px;height:26px;border-radius:6px;flex:none;background:var(--surf2)}
+.ckv{margin:0 0 6px 34px;border-left:2px solid var(--line);padding-left:8px}
 @media (max-width:480px){h1{font-size:2.1rem}nav button svg{display:none}}
 </style>
 </head>
@@ -241,7 +264,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const svg=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={discover:svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),rank:svg('<path d="M6 20V10M12 20V4M18 20v-7"/>'),watchlist:svg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),sun:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),moon:svg('<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>')};
-let S={items:[],tab:"discover",mode:"duel",pair:null,five:null,picks:[],q:"",popular:[],people:[],page:1,slide:0,detail:null,watched:[],hov:false,results:null,gmap:{},status:"",f:{genre:"",lo:0,hi:180,rate:0,sort:"rank",src:"imdb"},confirm:false,seen:new Set(),sx:new Set(),topSvc:"netflix",top:[],topMsg:"",locAsk:false,country:ls.get("pf-cc")||"US",svc:[],provs:{},msg:""};
+let S={items:[],tab:"discover",mode:"duel",pair:null,five:null,picks:[],q:"",popular:[],people:[],page:1,slide:0,detail:null,watched:[],hov:false,results:null,gmap:{},status:"",f:{genre:"",lo:0,hi:180,rate:0,sort:"rank",src:"imdb"},confirm:false,seen:new Set(),sx:new Set(),noTop:new Set(),trendTop:[],pl:{},svAll:false,topSvc:"netflix",top:[],topMsg:"",locAsk:false,country:ls.get("pf-cc")||"US",svc:[],provs:{},msg:""};
 try{const x=JSON.parse(ls.get("pf-items")||"null");if(Array.isArray(x))S.items=x}catch(e){}
 const save=()=>ls.set("pf-items",JSON.stringify(S.items));
 const saveW=()=>ls.set("pf-watched",JSON.stringify(S.watched));
@@ -270,12 +293,14 @@ async function tm(path,params={}){
   const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json();
 }
 async function loadPopular(more){
-  if(more)S.page++;S.status=more?"":"Loading…";render();
+  S.status=more?"":"Loading…";render();
   try{
     if(!Object.keys(S.gmap).length){const g=await tm("/genre/movie/list");S.gmap=Object.fromEntries(g.genres.map(x=>[x.id,x.name]))}
-    const p=await tm("/movie/popular",{page:S.page}),have=new Set(S.popular.map(m=>m.id));
-    S.popular=S.popular.concat(p.results.filter(m=>!have.has(m.id)));S.status="";
-  }catch(e){S.status="Couldn’t load movies right now. Please try again in a moment.";if(more)S.page--}
+    if(!S.trendTop.length){const t=await tm("/trending/movie/week");S.trendTop=t.results.slice(0,10)}
+    const start=more?S.page+1:1,res=await Promise.all([0,1,2].map(i=>tm("/movie/popular",{page:start+i}))),have=new Set(S.popular.map(m=>m.id));
+    res.forEach(p=>p.results.forEach(m=>{if(!have.has(m.id)){have.add(m.id);S.popular.push(m)}}));
+    S.page=start+2;S.status="";
+  }catch(e){S.status="Couldn’t load movies right now. Please try again in a moment."}
   render();
 }
 async function doSearch(q){
@@ -364,9 +389,9 @@ function passes(x){
   return true;
 }
 const wbtn=(on,a,c="")=>`<button class="btn wb ${on?"on":"pri"} ${c}" ${a}>${on?'<span class="t1">✓ Watchlist</span><span class="t2">Remove</span>':"+ Watchlist"}</button>`;
-const mvCard=m=>{const on=has(m.id);return `<div class="mv"><button class="mvb" data-open="${m.id}">${img(m.poster_path,"pp")}<span class="t">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span></button>${wbtn(on,`data-add="${m.id}"`,"sm")}</div>`};
+const mvCard=m=>{const on=has(m.id);return `<div class="mv"><button class="mvb pw" data-open="${m.id}">${img(m.poster_path,"pp")}<span class="ovt"><span class="t">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span></span></button>${wbtn(on,`data-add="${m.id}"`,"sm")}</div>`};
 function go(i){
-  const n=Math.min(10,S.popular.length);if(!n)return;S.slide=(i+n)%n;
+  const n=Math.min(10,S.trendTop.length);if(!n)return;S.slide=(i+n)%n;
   const t=$("trk");if(!t)return;t.style.transform=`translateX(-${S.slide*100}%)`;
   t.querySelectorAll(".sl").forEach((el,j)=>{el.inert=j!==S.slide});
   document.querySelectorAll(".dots button").forEach((b,j)=>b.setAttribute("aria-current",j===S.slide));
@@ -376,28 +401,46 @@ const ICO={imdb:'<svg viewBox="0 0 40 20" aria-hidden="true"><rect width="40" he
 const LBL={imdb:"IMDb",rt:"Rotten Tomatoes critics",ra:"Rotten Tomatoes audience",lb:"Letterboxd"};
 const rchip=(k,txt,p,sub)=>`<span class="rb" title="${LBL[k]}" aria-label="${LBL[k]} ${txt}"><span class="ico">${ICO[k]}</span><span class="${band(p)}">${txt}</span>${sub?`<small class="meta">${sub}</small>`:""}</span>`;
 const ratsHTML=(d,r)=>{if(!r)return "";return [r.imdb?rchip("imdb",r.imdb.toFixed(1),r.imdb*10,"/10"):"",r.rt!=null?rchip("rt",r.rt+"%",r.rt,"critics"):"",r.ra!=null?rchip("ra",r.ra+"%",r.ra,"audience"):"",r.lb?rchip("lb",r.lb.toFixed(1),r.lb*20,"/5"):""].join("")};
-const COUNTRIES=["US","CA","GB","AU","IE","NZ","DE","FR","ES","IT","NL","BE","CH","AT","SE","NO","DK","FI","PL","PT","MX","BR","AR","CL","CO","IN","JP","KR","PH","SG","MY","TH","ID","ZA","AE","SA","TR","IL","EG"].map(c=>{let n=c;try{n=new Intl.DisplayNames(["en"],{type:"region"}).of(c)||c}catch(e){}return [c,n]});
-const TOPS=[["netflix","Netflix"],["prime","Prime Video"],["hbo","HBO Max"],["disney","Disney+"],["hulu","Hulu"],["apple","Apple TV"],["paramount","Paramount+"]];
+const COUNTRIES=(()=>{const nm=c=>{try{return new Intl.DisplayNames(["en"],{type:"region"}).of(c)||c}catch(e){return c}};const rest="AR AT AZ BE BO BR BG CL CO CR HR CY CZ DK EC SV EE FI FR DE GR GT HN HK HU IS IN ID IE IL IT JP LT MY MX MD NL NZ MK NO PA PE PH PL PT RO RS SG SK SI ZA KR ES SE CH TH TR UA AE VE VN".split(" ").map(c=>[c,nm(c)]).sort((a,b)=>a[1].localeCompare(b[1]));return [...["US","CA","GB","AU"].map(c=>[c,nm(c)]),...rest]})();
+const TOPS=[["netflix","Netflix","n"],["prime","Prime Video","p"],["hbo","HBO Max","h"],["disney","Disney+","d"],["hulu","Hulu","u"],["apple","Apple TV","a"],["paramount","Paramount+","m"],["crave","Crave","c"]];
+const TOPAVAIL={AR:"nphdam",AU:"nphdam",AT:"nphdam",AZ:"n",BE:"nphda",BO:"nphd",BR:"nphdam",BG:"nphda",CA:"npdacm",CL:"nphdam",CO:"nphdam",CR:"nphd",HR:"nphd",CY:"npha",CZ:"nphda",DK:"nphda",EC:"nhdm",SV:"nphd",EE:"nhda",FI:"nphda",FR:"nphdam",DE:"nphdam",GR:"npda",GT:"nphd",HN:"nphd",HK:"nphda",HU:"nphda",IS:"nphd",IN:"npa",ID:"npha",IE:"nphdam",IL:"npha",IT:"nphdam",JP:"npda",LT:"nphda",MY:"nphda",MX:"nphdam",MD:"npha",NL:"nphda",NZ:"npda",MK:"nphd",NO:"nphda",PA:"nphdam",PE:"nhdm",PH:"nphda",PL:"nphda",PT:"nphda",RO:"nphd",RS:"nphd",SG:"nphda",SK:"n",SI:"nhd",ZA:"npda",KR:"npda",ES:"nphda",SE:"nphda",CH:"nphdam",TH:"npha",TR:"nphda",UA:"npa",AE:"npa",GB:"nphdam",US:"nphduam",VE:"nphd",VN:"na"};
+const topAvail=()=>TOPS.filter(t=>(TOPAVAIL[S.country]||"").includes(t[2])&&!S.noTop.has(S.country+"|"+t[0]));
 let topMem={};try{topMem=JSON.parse(ls.get("pf-top")||"{}")}catch(e){}
 async function loadTop(){
-  if(S.topOff===true)return;const sv=S.topSvc,cc=S.country,k=cc+"|"+sv,e=topMem[k];
+  if(S.topOff===true)return;
+  const av=topAvail();if(!av.length){S.top=[];S.topMsg="";render();return}
+  if(!av.some(t=>t[0]===S.topSvc))S.topSvc=av[0][0];
+  const sv=S.topSvc,cc=S.country,k=cc+"|"+sv,e=topMem[k];
   const toM=a=>a.map(x=>({id:x.id,title:x.t,release_date:x.y?x.y+"-01-01":"",poster_path:null,genre_ids:[],_p:x.p}));
-  if(e&&Date.now()-e.t<216e5){S.top=toM(e.o);S.topMsg=e.o.length?"":"none";render();return}
+  if(e&&e.o.length&&Date.now()-e.t<216e5){S.top=toM(e.o);S.topMsg="";render();return}
   S.top=[];S.topMsg="load";render();
   try{
     const r=await fetch(API+"/top?service="+sv+"&country="+cc.toLowerCase());
     if(r.status===503){S.topOff=true;render();return}
     if(!r.ok)throw new Error(r.status);
-    const j=await r.json(),o=j.items||[];topMem[k]={t:Date.now(),o};ls.set("pf-top",JSON.stringify(topMem));
-    if(sv!==S.topSvc||cc!==S.country)return;S.top=toM(o);S.topMsg=o.length?"":"none";
+    const j=await r.json(),o=j.items||[];
+    if(sv!==S.topSvc||cc!==S.country)return;
+    if(!o.length){S.noTop.add(k);return loadTop()}
+    topMem[k]={t:Date.now(),o};ls.set("pf-top",JSON.stringify(topMem));S.top=toM(o);S.topMsg="";
   }catch(err){if(sv!==S.topSvc||cc!==S.country)return;S.topMsg="err"}
   render();
 }
+const flag=(c,h=15)=>`<img class="flag" src="https://flagcdn.com/w40/${String(c).toLowerCase()}.png" srcset="https://flagcdn.com/w80/${String(c).toLowerCase()}.png 2x" alt="" loading="lazy" style="height:${h}px">`;
+const cname=c=>(COUNTRIES.find(x=>x[0]===c)||[0,c])[1];
+const ccPick=id=>`<div class="cp"><button type="button" class="cpb" id="${id}" data-cpt="1" aria-haspopup="listbox" aria-expanded="false">${flag(S.country)}<span class="grow">${esc(cname(S.country))}</span><span aria-hidden="true">▾</span></button><div class="cpl" role="listbox" hidden>${COUNTRIES.map(([c,n])=>`<button type="button" role="option" class="cpo" data-ccv="${c}" data-ccid="${id}" aria-selected="${c===S.country}">${flag(c)}<span>${esc(n)}</span></button>`).join("")}</div></div>`;
+const closeCps=()=>document.querySelectorAll(".cpl").forEach(l=>{l.hidden=true;const b=l.previousElementSibling;if(b)b.setAttribute("aria-expanded","false")});
+function pickCountry(c,id){
+  S.country=c;
+  if(id==="lc"){drawLoc();return}
+  ls.set("pf-cc",c);
+  if(id==="cc"&&S.detail&&S.detail.d){$("where").innerHTML=whereHTML(S.detail.d);loadStreaming(S.detail.d)}
+  render();loadTop();loadProvList();
+}
 const topBlock=()=>{
-  if(S.topOff===true)return "";
-  const cn=(COUNTRIES.find(c=>c[0]===S.country)||[0,S.country])[1],sn=(TOPS.find(t=>t[0]===S.topSvc)||[0,""])[1];
-  const body=S.topMsg==="load"?`<p class="meta">Loading…</p>`:S.topMsg==="none"?`<p class="meta">No Top 10 list for ${esc(sn)} in ${esc(cn)}.</p>`:S.topMsg==="err"?`<p class="meta">Couldn’t load this list right now.</p>`:hs(S.top,(m,i)=>`<div class="tc"><button class="mvb" data-open="${m.id}"><span class="rkn">${i+1}</span>${m._p?`<img class="pp" src="${esc(m._p)}" alt="" loading="lazy">`:`<div class="pp"></div>`}<span class="t">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span></button>${wbtn(has(m.id),`data-add="${m.id}"`,"sm")}</div>`);
-  return `<section class="t10"><h2 style="margin:0 0 10px;font-size:1.15rem">Top 10 on ${esc(sn)} <span class="meta">${esc(cn)}</span></h2><div class="pl" style="margin-bottom:12px">${TOPS.map(([id,n])=>`<button class="sv" data-top="${id}" aria-pressed="${S.topSvc===id}">${n}</button>`).join("")}</div>${body}</section>`;
+  const av=topAvail();if(S.topOff===true||!av.length)return "";
+  const sn=(TOPS.find(t=>t[0]===S.topSvc)||[0,""])[1];
+  const body=S.topMsg==="load"?`<p class="meta">Loading…</p>`:S.topMsg==="err"?`<p class="meta">Couldn’t load this list right now.</p>`:hs(S.top,(m,i)=>`<div class="tc"><button class="mvb pw" data-open="${m.id}"><span class="rkn">${i+1}</span>${m._p?`<img class="pp" src="${esc(m._p)}" alt="" loading="lazy">`:`<div class="pp"></div>`}<span class="ovt"><span class="t">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span></span></button>${wbtn(has(m.id),`data-add="${m.id}"`,"sm")}</div>`);
+  return `<section class="t10"><h2 style="margin:0 0 10px;font-size:1.15rem">Top 10 on ${esc(sn)} <span class="meta cfl">${flag(S.country,13)} ${esc(cname(S.country))}</span></h2><div class="pl" style="margin-bottom:12px">${av.map(([id,n])=>`<button class="sv" data-top="${id}" aria-pressed="${S.topSvc===id}">${n}</button>`).join("")}</div>${body}</section>`;
 };
 const ccOpts=()=>COUNTRIES.map(([c,n])=>`<option value="${c}"${c===S.country?" selected":""}>${n}</option>`).join("");
 let saMem={};try{saMem=JSON.parse(ls.get("pf-sa")||"{}")}catch(e){}
@@ -420,7 +463,7 @@ const isMine=n=>S.svc.some(i=>{const a=norm((S.provs[i]||{}).n),b=norm(n);return
 const wrow=(logo,name,sub,link,mine)=>`<a class="wr" href="${esc(link||"#")}" target="_blank" rel="noopener">${logo}<span class="grow"><span class="t">${esc(name)}</span>${mine?`<span class="mychip">Your service</span>`:""}<br><span class="meta">${esc(sub)}</span></span><span class="go">Watch ›</span></a>`;
 const wsec=(t,rows)=>rows?`<div class="wsec"><h4>${t}</h4><div class="wlist">${rows}</div></div>`:"";
 const whereHTML=d=>{
-  const head=`<div class="wh"><h3>Where to watch</h3><select id="cc" class="ccs" aria-label="Country">${ccOpts()}</select></div>`;
+  const head=`<div class="wh"><h3>Where to watch</h3>${ccPick("cc")}</div>`;
   const o=saGet(d.id+"|"+S.country);
   if(o){
     const grp=(t,types)=>{const seen=new Set(),a=o.filter(x=>types.includes(String(x.type||"").toLowerCase())).filter(x=>{const k=x.id+"|"+(x.addon||"")+"|"+x.type;if(seen.has(k))return false;seen.add(k);return true});
@@ -434,22 +477,40 @@ const whereHTML=d=>{
   return head+(body||`<p class="meta" style="margin:8px 0 0">No streaming options listed for this country.</p>`)+`<p class="meta" style="font-size:.72rem;margin:12px 0 0">Streaming data from <a class="lk" href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>`;
 };
 const baseName=n=>(String(n||"").replace(/\s*\(?\b(basic|standard|premium)?\s*with ads\)?/ig,"").replace(/\s*\b(amazon|apple tv|roku premium|hulu)\s+channel$/i,"").replace(/\s+premium plus$/i,"").replace(/\s+premium$/i,"").replace(/\s+/g," ").trim())||String(n||"");
+let plMem={};try{plMem=JSON.parse(ls.get("pf-pl")||"{}")}catch(e){}
+const STORE=/^(google play|youtube|apple itunes|amazon video|fandango at home|vudu|microsoft store|redbox|rakuten|chili|sky store|bookmyshow|itunes)/i;
+async function loadProvList(){
+  const cc=S.country,e=plMem[cc];
+  if(e&&Date.now()-e.t<6048e5){S.pl[cc]=e.ids;Object.keys(e.p).forEach(i=>{if(!S.provs[i])S.provs[i]=e.p[i]});if(S.tab==="watchlist")paintSvc();return}
+  try{
+    const r=await tm("/watch/providers/movie",{watch_region:cc}),pr=p=>(p.display_priorities&&p.display_priorities[cc]!=null)?p.display_priorities[cc]:p.display_priority;
+    const list=(r.results||[]).filter(p=>!STORE.test(p.provider_name)).sort((a,b)=>pr(a)-pr(b)),p={};
+    list.forEach(x=>{p[x.provider_id]={n:x.provider_name,l:x.logo_path};if(!S.provs[x.provider_id])S.provs[x.provider_id]=p[x.provider_id]});
+    S.pl[cc]=list.map(x=>x.provider_id);plMem[cc]={t:Date.now(),ids:S.pl[cc],p};ls.set("pf-pl",JSON.stringify(plMem));saveP();
+    if(S.tab==="watchlist")paintSvc();
+  }catch(err){}
+}
 function svcGroups(){
-  const cnt={},g={};S.svc.forEach(i=>cnt[i]=0);
-  S.items.forEach(x=>((x.prov||{})[S.country]||[]).forEach(i=>cnt[i]=(cnt[i]||0)+1));
-  Object.keys(cnt).map(Number).forEach(i=>{const p=S.provs[i]||{n:"Service "+i},b=baseName(p.n),e=g[b]||(g[b]={b,ids:[],l:null,n:0});e.ids.push(i);if(!e.l&&p.l)e.l=p.l});
-  S.items.forEach(x=>{const seen=new Set();((x.prov||{})[S.country]||[]).forEach(i=>{const b=baseName((S.provs[i]||{n:"Service "+i}).n);if(!seen.has(b)){seen.add(b);if(g[b])g[b].n++}})});
+  const cc=S.country,cnt={},g={},pos={};
+  (S.pl[cc]||[]).forEach((i,k)=>{cnt[i]=0;pos[i]=k});
+  S.svc.forEach(i=>{if(cnt[i]==null)cnt[i]=0});
+  S.items.forEach(x=>((x.prov||{})[cc]||[]).forEach(i=>cnt[i]=(cnt[i]||0)+1));
+  Object.keys(cnt).map(Number).forEach(i=>{const p=S.provs[i]||{n:"Service "+i},b=baseName(p.n),e=g[b]||(g[b]={b,ids:[],l:null,n:0,pos:1e9});e.ids.push(i);if(!e.l&&p.l)e.l=p.l;if(pos[i]!=null&&pos[i]<e.pos)e.pos=pos[i]});
+  S.items.forEach(x=>{const seen=new Set();((x.prov||{})[cc]||[]).forEach(i=>{const b=baseName((S.provs[i]||{n:"Service "+i}).n);if(!seen.has(b)){seen.add(b);if(g[b])g[b].n++}})});
   return {g,cnt};
 }
 function svcHTML(){
-  const {g,cnt}=svcGroups(),arr=Object.values(g).sort((a,b)=>b.n-a.n||a.b.localeCompare(b.b)).filter((x,k)=>k<16||x.ids.some(i=>S.svc.includes(i)));
-  if(!arr.length)return `<p class="meta" style="margin:0">Availability for your movies loads in the background.</p>`;
-  return arr.map(x=>{
-    const sel=x.ids.filter(i=>S.svc.includes(i)).length,st=sel===0?"false":sel===x.ids.length?"true":"mixed",open=S.sx.has(x.b),key=encodeURIComponent(x.b);
-    const logo=x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:"";
-    const vars=x.ids.length>1&&open?`<div class="sgv">${x.ids.map(i=>`<button class="sv" data-svc="${i}" aria-pressed="${S.svc.includes(i)}">${esc((S.provs[i]||{n:"Service "+i}).n)} <span class="meta">${cnt[i]}</span></button>`).join("")}</div>`:"";
-    return `<div class="sgp"><button class="sv" data-sgrp="${key}" aria-pressed="${st}">${logo}${esc(x.b)} <span class="meta">${x.n}</span></button>${x.ids.length>1?`<button class="sx" data-sx="${key}" aria-expanded="${open}" aria-label="Show ${esc(x.b)} options">${open?"▴":"▾"}</button>`:""}${vars}</div>`}).join("");
+  const {g,cnt}=svcGroups(),all=Object.values(g).sort((a,b)=>a.pos-b.pos||b.n-a.n||a.b.localeCompare(b.b));
+  if(!all.length)return `<p class="meta" style="margin:0">Loading services for your country…</p>`;
+  const arr=S.svAll?all:all.filter((x,k)=>k<12||x.ids.some(i=>S.svc.includes(i)));
+  const rows=arr.map(x=>{
+    const sel=x.ids.filter(i=>S.svc.includes(i)).length,full=sel===x.ids.length,mix=sel>0&&!full,open=S.sx.has(x.b),key=encodeURIComponent(x.b);
+    const logo=x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`;
+    const vars=x.ids.length>1&&open?`<div class="ckv">${x.ids.map(i=>`<label class="ckl"><input type="checkbox" data-svc="${i}"${S.svc.includes(i)?" checked":""}><span class="grow">${esc((S.provs[i]||{n:"Service "+i}).n)}</span>${cnt[i]?`<span class="meta">${cnt[i]}</span>`:""}</label>`).join("")}</div>`:"";
+    return `<div class="ckg"><div class="ckr"><label class="ckl"><input type="checkbox" data-sgrp="${key}"${full?" checked":""}${mix?" data-mixed":""}>${logo}<span class="grow">${esc(x.b)}</span>${x.n?`<span class="meta">${x.n}</span>`:""}</label>${x.ids.length>1?`<button class="sx" data-sx="${key}" aria-expanded="${open}" aria-label="Show ${esc(x.b)} options">${open?"▴":"▾"}</button>`:""}</div>${vars}</div>`}).join("");
+  return `<div class="cklist">${rows}</div>${all.length>arr.length||S.svAll?`<button class="btn sm" data-svall="1" style="margin-top:8px">${S.svAll?"Show fewer":"Show all "+all.length}</button>`:""}`;
 }
+function paintSvc(){const el=$("svcs");if(!el)return;el.innerHTML=svcHTML();el.querySelectorAll("input[data-mixed]").forEach(i=>i.indeterminate=true)}
 const USER='<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
 const av=(p,c="pf",z="w185")=>p.profile_path?img(p.profile_path,c,z):`<div class="${c} ph">${USER}</div>`;
 const hs=(a,f)=>a.length?`<div class="hs">${a.map(f).join("")}</div>`:"";
@@ -518,10 +579,10 @@ function drawModal(){
   const c=el.querySelector(".cl");if(c&&!D.focused){c.focus();D.focused=1}
 }
 function discoverView(){
-  const top=S.popular.slice(0,10),cols=Math.max(1,Math.floor(($("view").clientWidth+(innerWidth>=1000?18:12))/(innerWidth>=1000?198:152))),all=S.popular.slice(10),cards=S.results||(all.length>cols?all.slice(0,Math.floor(all.length/cols)*cols):all);
+  const top=S.trendTop.slice(0,10),tids=new Set(top.map(m=>m.id)),cols=Math.max(1,Math.floor(($("view").clientWidth+(innerWidth>=1000?14:12))/(innerWidth>=1000?184:152))),all=S.popular.filter(m=>!tids.has(m.id)),cards=S.results||(all.length>cols?all.slice(0,Math.floor(all.length/cols)*cols):all);
   let h=`<p class="desc">Find movies to add to your watchlist. Browse what’s popular this week, or search for a movie, actor, director, or writer.</p><input type="search" id="q" placeholder="Search movies, actors, directors, writers…" value="${esc(S.q)}" aria-label="Search movies" class="sq">`;
   if(!S.results&&top.length){
-    h+=`<section class="car" aria-roledescription="carousel" aria-label="Top 10 popular movies"><div class="trk" id="trk" style="transform:translateX(-${S.slide*100}%)">${top.map((m,i)=>{const bg=m.backdrop_path?"w1280"+m.backdrop_path:m.poster_path?"w500"+m.poster_path:"";const on=has(m.id);return `<div class="sl" role="group" aria-label="${i+1} of ${top.length}" ${i!==S.slide?"inert":""} style="${bg?`background-image:url(https://image.tmdb.org/t/p/${esc(bg)})`:""}"><div class="cap"><span class="rk">#${i+1} this week</span><span class="t" style="font-size:1.3rem">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span><div class="row"><button class="btn sm" data-open="${m.id}">Details</button>${wbtn(on,`data-add="${m.id}"`,"sm")}</div></div></div>`}).join("")}</div><button class="cb prev" data-slide="-1" aria-label="Previous movie">‹</button><button class="cb next" data-slide="1" aria-label="Next movie">›</button><div class="dots">${top.map((m,i)=>`<button data-go="${i}" aria-label="Show movie ${i+1}" aria-current="${i===S.slide}"></button>`).join("")}</div></section>`;
+    h+=`<section class="car" aria-roledescription="carousel" aria-label="Top 10 movies this week"><div class="clab">Top 10 This Week</div><div class="trk" id="trk" style="transform:translateX(-${S.slide*100}%)">${top.map((m,i)=>{const bg=m.backdrop_path?"w1280"+m.backdrop_path:m.poster_path?"w500"+m.poster_path:"";const on=has(m.id);return `<div class="sl" role="group" aria-label="${i+1} of ${top.length}" ${i!==S.slide?"inert":""} style="${bg?`background-image:url(https://image.tmdb.org/t/p/${esc(bg)})`:""}"><div class="cap"><span class="rk">#${i+1} this week</span><span class="t" style="font-size:1.3rem">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span><div class="row"><button class="btn sm" data-open="${m.id}">Details</button>${wbtn(on,`data-add="${m.id}"`,"sm")}</div></div></div>`}).join("")}</div><button class="cb prev" data-slide="-1" aria-label="Previous movie">‹</button><button class="cb next" data-slide="1" aria-label="Next movie">›</button><div class="dots">${top.map((m,i)=>`<button data-go="${i}" aria-label="Show movie ${i+1}" aria-current="${i===S.slide}"></button>`).join("")}</div></section>`;
   }
   if(!S.results)h+=topBlock();
   if(S.results&&S.people.length)h+=`<h2 style="margin:0 0 10px;font-size:1.15rem">People</h2>${hs(S.people,p=>pBtn(p,p.known_for_department))}`;
@@ -542,7 +603,7 @@ function rankView(){
     if(!S.pair||S.pair.some(id=>!by(id)))S.pair=pickGroup(2);
     const side=x=>`<div><button class="pick" data-win="${x.id}">${img(x.poster,"pp")}<span class="t">${esc(x.name)}</span><span class="meta">${esc(x.year)}</span></button><button class="btn sm x" data-rm="${x.id}" style="margin-top:6px;width:100%">Remove</button></div>`;
     const [a,b]=S.pair.map(by);
-    return h+`<h2 style="margin:0;font-size:1.15rem;text-align:center">Which would you watch first?</h2><div class="duel">${side(a)}<div class="vs">or</div>${side(b)}</div><div class="row ctr"><button class="btn" data-tie="1">Tie</button><button class="btn" data-skip="1">Skip</button></div>${bar}`;
+    return h+`<h2 style="margin:0;font-size:1.15rem;text-align:center">Which movie would you rather watch?</h2><div class="duel">${side(a)}<div class="vs">or</div>${side(b)}</div><div class="row ctr"><button class="btn" data-tie="1">Tie</button><button class="btn" data-skip="1">Skip</button></div>${bar}`;
   }
   if(!S.five||S.five.some(id=>!by(id)))S.five=pickGroup(5),S.picks=[];
   h+=`<h2 style="margin:0 0 10px;font-size:1.15rem;text-align:center">Tap your 5 in order, best first</h2><div class="pk5">`+S.five.map(by).map(x=>{const i=S.picks.indexOf(x.id);return `<button class="card row pk" data-pick="${x.id}" aria-pressed="${i>=0}"><span class="num">${i>=0?i+1:""}</span>${img(x.poster,"th")}<span class="grow"><span class="t">${esc(x.name)}</span><br><span class="meta">${esc(meta(x))}${rowRats(x)}</span></span></button>`}).join("")+`</div>`;
@@ -559,7 +620,7 @@ function listHTML(){
   else if(k==="rate")rows.sort((a,b)=>(rv(b)||0)-(rv(a)||0));
   const dr=canDrag();
   return (dr?`<p class="meta" style="text-align:center;margin:0 0 10px">Drag ⠿ to move a movie. Its score updates to match.</p>`:"")+rows.map(x=>{
-    const info=`<span class="grow"><span class="t">${esc(x.name)}</span><br><span class="meta">${esc(meta(x))}${rowRats(x)}${x.genres.length?" · "+esc(x.genres.slice(0,2).join(", ")):""}${x.n?" · Score "+Math.round(x.elo):""}</span></span>`;
+    const info=`<span class="grow"><span class="t">${esc(x.name)}</span><br><span class="meta">${esc(meta(x))}${rowRats(x)}${x.genres.length?" · "+esc(x.genres.slice(0,2).join(", ")):""}${x.n?" · Your Ranking Score "+Math.round(x.elo):""}</span></span>`;
     return `<div class="card row" data-id="${x.id}">${dr?`<button class="dg" data-dg="${x.id}" aria-label="Reorder ${esc(x.name)}. Drag, or use the up and down arrow keys." title="Drag to reorder">⠿</button>`:""}<div class="rank" title="${lab[x.id]?"":"Not ranked yet"}">${lab[x.id]||"–"}</div>${x.tid?`<button class="mvr" data-open="${x.tid}">${img(x.poster,"th")}${info}</button>`:`${img(x.poster,"th")}<div class="grow">${info}</div>`}<div class="acts"><button class="btn sm ab wd" data-watched="${x.id}" aria-label="Mark ${esc(x.name)} as watched"><span class="ic">✓</span><span class="rl">Watched</span></button><button class="btn sm ab x" data-rm="${x.id}" aria-label="Remove ${esc(x.name)}"><span class="ic">✕</span><span class="rl">Remove</span></button></div></div>`}).join("");
 }
 function watchView(){
@@ -567,7 +628,7 @@ function watchView(){
   const so=[["rank","My ranking"],["agea","Age rating: low to high"],["aged","Age rating: high to low"],["len","Length: short to long"],["rate","Rating: high to low"]];
   return `<p class="desc">You want to finish your watchlist before you kick the bucket, don’t ya!?! When you’re on your deathbed, find comfort in the fact that you watched all the movies you wanted to get to. “Thanks Pick-a-Flick”, you’ll say...</p><div class="wlay"><aside class="card filters"><div><label class="l" for="fg">Genre</label><select id="fg"><option value="">All genres</option>${gs.map(g=>`<option${g===f.genre?" selected":""}>${esc(g)}</option>`).join("")}</select></div>
   <div><label class="l" for="fs">Sort by</label><select id="fs">${so.map(([v,t])=>`<option value="${v}"${v===f.sort?" selected":""}>${t}</option>`).join("")}</select></div>
-  <div class="full"><label class="l" for="cc2">Country (for streaming)</label><select id="cc2">${ccOpts()}</select></div>
+  <div class="full"><label class="l" for="cc2">Country (for streaming)</label>${ccPick("cc2")}</div>
   <div class="full"><span class="l" style="display:block">My streaming services</span><div id="svcs" class="pl">${svcHTML()}</div></div>
   <div class="full"><label class="l" for="flo">Length <span id="lenl">${rng(f.lo,f.hi)}</span></label><div class="dual"><div class="fill" id="fill"></div><input type="range" id="flo" min="0" max="180" step="15" value="${f.lo}" aria-label="Minimum length"><input type="range" id="fhi" min="0" max="180" step="15" value="${f.hi}" aria-label="Maximum length"></div></div>
   <div class="full"><label class="l" for="fsrc">Rating source</label><select id="fsrc">${[["imdb","IMDb"],["rt","Rotten Tomatoes (critics)"],["ra","Rotten Tomatoes (audience)"],["lb","Letterboxd"]].map(([v,t])=>`<option value="${v}"${v===f.src?" selected":""}>${t}</option>`).join("")}</select></div><div class="full"><label class="l" for="fr">Minimum rating <span id="ratel">${rateTxt()}</span></label><input type="range" id="fr" min="0" max="${pctSrc()?100:S.f.src==="lb"?5:9}" step="${pctSrc()?5:S.f.src==="lb"?.25:.5}" value="${f.rate}"></div></aside>
@@ -593,7 +654,7 @@ function startDrag(e,row){
 }
 function drawLoc(){
   const el=$("loc");if(!S.locAsk){el.innerHTML="";return}
-  el.innerHTML=`<div class="ov cfo" style="z-index:80"><div class="dlg cfd" role="dialog" aria-modal="true" aria-labelledby="lct"><h2 id="lct" style="margin:0 0 8px">Where are you watching from?</h2><p class="meta" style="margin:0 0 14px">Streaming services and availability change by country. Pick yours so we show the right ones. You can change it later in the Watchlist filters or on any movie page.</p><select id="lc" aria-label="Country">${ccOpts()}</select><div class="row ctr" style="margin-top:16px"><button class="btn pri" data-locok="1">Confirm</button></div></div></div>`;
+  el.innerHTML=`<div class="ov cfo" style="z-index:80"><div class="dlg cfd" role="dialog" aria-modal="true" aria-labelledby="lct"><h2 id="lct" style="margin:0 0 8px">Where are you watching from?</h2><p class="meta" style="margin:0 0 14px">Streaming services and availability change by country. Pick yours so we show the right ones. You can change it later in the Watchlist filters or on any movie page.</p>${ccPick("lc")}<div class="row ctr" style="margin-top:16px"><button class="btn pri" data-locok="1">Confirm</button></div></div></div>`;
   $("lc").focus();
 }
 async function initLoc(){
@@ -612,7 +673,7 @@ function render(){
   $("nav").innerHTML=tabs.map(([k,t,tip])=>`<button role="tab" data-tab="${k}" data-tip="${esc(tip)}" aria-selected="${S.tab===k}">${IC[k]}${t}</button>`).join("");
   const had=document.activeElement&&document.activeElement.id==="q";
   $("view").innerHTML={discover:discoverView,rank:rankView,watchlist:watchView}[S.tab]();
-  if(S.tab==="watchlist")updFill();
+  if(S.tab==="watchlist"){updFill();paintSvc()}
   if(had&&$("q")){const q=$("q");q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
 function exportCSV(){
@@ -622,6 +683,7 @@ function exportCSV(){
 }
 let st;
 document.addEventListener("click",e=>{
+  if(!e.target.closest(".cp"))closeCps();
   const hm=e.target.closest("[data-home]");if(hm){e.preventDefault();S.tab="discover";S.q="";S.results=null;S.people=[];S.detail=null;S.confirm=false;drawModal();drawConfirm();render();window.scrollTo({top:0,behavior:"smooth"});return}
   if(e.target.dataset&&e.target.dataset.cfov){S.confirm=false;drawConfirm();return}
   if(e.target.dataset&&e.target.dataset.ov){S.detail=null;drawModal();return}
@@ -629,15 +691,18 @@ document.addEventListener("click",e=>{
   if(d.themeToggle){theme=theme==="dark"?"light":"dark";ls.set("pf-theme",theme);applyTheme()}
   else if(d.tab){S.tab=d.tab;render()}
   else if(d.mode){S.mode=d.mode;render()}
-  else if(d.add){const m=[...(S.results||[]),...S.popular,...S.top].find(m=>m.id==d.add);if(m){toggle(m);render()}}
+  else if(d.add){const m=[...(S.results||[]),...S.trendTop,...S.popular,...S.top].find(m=>m.id==d.add);if(m){toggle(m);render()}}
   else if(d.open)openDetail("movie",+d.open);
   else if(d.person)openDetail("person",+d.person);
   else if(d.trailer){b.parentElement.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.trailer)}?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}
   else if(d.svc){const i=+d.svc,k=S.svc.indexOf(i);k<0?S.svc.push(i):S.svc.splice(k,1);saveSvc();$("svcs").innerHTML=svcHTML();drawWL()}
-  else if(d.locok){S.locAsk=false;ls.set("pf-cc",S.country);drawLoc();render();loadTop();if(S.detail&&S.detail.d&&$("where")){$("where").innerHTML=whereHTML(S.detail.d);loadStreaming(S.detail.d)}}
+  else if(d.locok){S.locAsk=false;ls.set("pf-cc",S.country);drawLoc();render();loadTop();loadProvList();if(S.detail&&S.detail.d&&$("where")){$("where").innerHTML=whereHTML(S.detail.d);loadStreaming(S.detail.d)}}
   else if(d.sgrp){const x=svcGroups().g[decodeURIComponent(d.sgrp)];if(x){const all=x.ids.every(i=>S.svc.includes(i));x.ids.forEach(i=>{const k=S.svc.indexOf(i);if(all){if(k>=0)S.svc.splice(k,1)}else if(k<0)S.svc.push(i)});saveSvc();$("svcs").innerHTML=svcHTML();drawWL()}}
-  else if(d.sx){const b=decodeURIComponent(d.sx);S.sx.has(b)?S.sx.delete(b):S.sx.add(b);$("svcs").innerHTML=svcHTML()}
+  else if(d.sx){const b=decodeURIComponent(d.sx);S.sx.has(b)?S.sx.delete(b):S.sx.add(b);paintSvc()}
   else if(d.top){S.topSvc=d.top;loadTop()}
+  else if(d.cpt){const l=b.nextElementSibling,open=l.hidden;closeCps();if(open){l.hidden=false;b.setAttribute("aria-expanded","true");const sel=l.querySelector('[aria-selected="true"]');if(sel)sel.scrollIntoView({block:"nearest"})}}
+  else if(d.ccv)pickCountry(d.ccv,d.ccid);
+  else if(d.svall){S.svAll=!S.svAll;paintSvc()}
   else if(d.back){const h=[...S.detail.hist],p=h.pop();openDetail(p.type,p.id,h)}
   else if(d.close){S.detail=null;drawModal()}
   else if(d.dadd){toggle(S.detail.d);btnsUpd();render()}
@@ -670,13 +735,15 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="fg"){S.f.genre=t.value;drawWL()}
+  else if(t.dataset.sgrp!==undefined){const x=svcGroups().g[decodeURIComponent(t.dataset.sgrp)];if(x){x.ids.forEach(i=>{const k=S.svc.indexOf(i);if(t.checked){if(k<0)S.svc.push(i)}else if(k>=0)S.svc.splice(k,1)});saveSvc();paintSvc();drawWL()}}
+  else if(t.dataset.svc!==undefined){const i=+t.dataset.svc,k=S.svc.indexOf(i);if(t.checked){if(k<0)S.svc.push(i)}else if(k>=0)S.svc.splice(k,1);saveSvc();paintSvc();drawWL()}
   else if(t.id==="fsrc"){S.f.src=t.value;S.f.rate=0;render()}
   else if(t.id==="cc"||t.id==="cc2"){S.country=t.value;ls.set("pf-cc",t.value);if(t.id==="cc"&&S.detail&&S.detail.d){$("where").innerHTML=whereHTML(S.detail.d);$("cc").focus();loadStreaming(S.detail.d)}render();loadTop()}
   else if(t.id==="lc"){S.country=t.value}
   else if(t.id==="fs"){S.f.sort=t.value;drawWL()}
   else if(t.id==="file"&&t.files[0]){const r=new FileReader();r.onload=()=>importCSV(String(r.result));r.readAsText(t.files[0])}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.confirm){S.confirm=false;drawConfirm()}else if(S.detail){S.detail=null;drawModal()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".cpl:not([hidden])")){closeCps()}else if(S.confirm){S.confirm=false;drawConfirm()}else if(S.detail){S.detail=null;drawModal()}}});
 document.addEventListener("mouseover",e=>{S.hov=!!e.target.closest(".car")});
 document.addEventListener("focusin",e=>{S.hov=!!e.target.closest(".car")});
 setInterval(()=>{if(S.tab==="discover"&&!S.hov&&!S.detail&&!matchMedia("(prefers-reduced-motion: reduce)").matches)go(S.slide+1)},6000);
@@ -686,7 +753,7 @@ document.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.close
   const ids=[...document.querySelectorAll("#wl .card.row")].map(r=>r.dataset.id),id=g.dataset.dg,i=ids.indexOf(id),j=i+(e.key==="ArrowUp"?-1:1);
   if(j<0||j>=ids.length)return;ids.splice(i,1);ids.splice(j,0,id);reorder(id,ids);const n=document.querySelector(`[data-dg="${id}"]`);if(n)n.focus()});
 if(!ls.get("pf-cc"))initLoc();
-applyTheme();render();if(ls.get("pf-cc"))loadTop();
+applyTheme();render();if(ls.get("pf-cc")){loadTop();loadProvList()}
 loadPopular().then(enrich);
 </script>
 </body>
