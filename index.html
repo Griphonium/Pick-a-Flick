@@ -254,6 +254,14 @@ footer a{color:var(--hbhi)}
 .dlg.lstd{max-width:1100px}
 @media (min-width:1000px){.dlay{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}.dlay .filters{grid-template-columns:1fr;position:sticky;top:112px}.dmain{min-width:0}}
 @media (max-width:480px){#setbtn span{display:none}}
+.btn.on.fresh:hover,.btn.on.fresh:focus-visible{background:var(--surf2);color:var(--mute);border-color:var(--line);filter:none;box-shadow:none}
+.btn.on.fresh:hover .t1,.btn.on.fresh:focus-visible .t1{display:inline}
+.btn.on.fresh:hover .t2,.btn.on.fresh:focus-visible .t2{display:none}
+.ltile{position:relative;overflow:hidden;width:220px;height:124px;background:linear-gradient(135deg,hsl(var(--h),65%,38%),hsl(calc(var(--h) + 45),65%,24%))}
+.lpics{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.lpics img{width:100%;height:100%;object-fit:cover;display:block}
+.ltint{position:absolute;inset:0;background:linear-gradient(135deg,hsl(var(--h) 65% 38% / .62),hsl(calc(var(--h) + 45) 65% 22% / .82))}
+.lt2{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;margin-top:auto;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 @media (max-width:480px){h1{font-size:2.1rem}nav button svg{display:none}}
 </style>
 </head>
@@ -273,7 +281,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const svg=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={discover:svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),rank:svg('<path d="M6 20V10M12 20V4M18 20v-7"/>'),watchlist:svg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),sun:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),moon:svg('<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>')};
-let S={items:[],tab:"discover",mode:"duel",pair:null,five:null,picks:[],q:"",popular:[],people:[],page:1,slide:0,detail:null,watched:[],hov:false,results:null,gmap:{},status:"",f:{genre:"",lo:0,hi:180,rate:0,sort:"rank",src:"imdb",theatres:false},confirm:false,seen:new Set(),sx:new Set(),noTop:new Set(),trendTop:[],pl:{},svAll:false,fgrp:[],lst:null,df:{genre:"",lo:0,hi:180,rate:0,sort:"popularity.desc",theatres:false,grp:[]},topSvc:"netflix",top:[],topMsg:"",locAsk:false,country:ls.get("pf-cc")||"US",svc:[],provs:{},msg:""};
+let S={items:[],tab:"discover",mode:"duel",pair:null,five:null,picks:[],q:"",popular:[],people:[],page:1,slide:0,detail:null,watched:[],hov:false,results:null,gmap:{},status:"",f:{genre:"",lo:0,hi:180,rate:0,sort:"rank",src:"imdb",theatres:false,age:""},confirm:false,seen:new Set(),sx:new Set(),noTop:new Set(),trendTop:[],pl:{},svAll:false,fgrp:[],lst:null,df:{genre:"",lo:0,hi:180,rate:0,sort:"popularity.desc",theatres:false,age:"",grp:[]},lf:null,fresh:new Set(),topBusy:false,topSvc:"netflix",top:[],topMsg:"",locAsk:false,country:ls.get("pf-cc")||"US",svc:[],provs:{},msg:""};
 try{const x=JSON.parse(ls.get("pf-items")||"null");if(Array.isArray(x))S.items=x}catch(e){}
 const save=()=>ls.set("pf-items",JSON.stringify(S.items));
 const saveW=()=>ls.set("pf-watched",JSON.stringify(S.watched));
@@ -326,7 +334,7 @@ function addMovie(m,skip){
   S.items.push(it);S.watched=S.watched.filter(w=>w.tid!==m.id);save();saveW();
   if(!skip)enrich();
 }
-const toggle=m=>has(m.id)?removeItem("t"+m.id):addMovie(m);
+const toggle=m=>{if(has(m.id)){removeItem("t"+m.id);S.fresh.delete(m.id)}else{addMovie(m);S.fresh.add(m.id)}};
 function markWatched(w){
   S.items=S.items.filter(x=>!(w.tid&&x.tid===w.tid)&&x.id!==w.id);S.pair=null;S.five=null;S.picks=[];
   if(!S.watched.some(y=>w.tid?y.tid===w.tid:y.name===w.name&&y.year===w.year))S.watched.push({tid:w.tid||0,name:w.name,year:w.year,poster:w.poster});
@@ -394,46 +402,56 @@ function passes(x){
   if(f.genre&&!x.genres.includes(f.genre))return false;
   if(x.rt&&(x.rt<f.lo||(f.hi<180&&x.rt>f.hi)))return false;
   {const v=rv(x);if(f.rate&&v&&v<f.rate)return false}
+  if(S.f.age){const c=AGE[x.cert];if(x.cert!==undefined&&!(c&&c<=AGE[S.f.age]))return false}
   if(S.fgrp.length&&x.prov!==undefined){const p=(x.prov[S.country]||[]).filter(i=>S.svc.includes(i));if(!p.some(i=>S.fgrp.includes(baseName((S.provs[i]||{n:""}).n))))return false}
   if(S.f.theatres){const t=new Date(),a=new Date(t-60*864e5).toISOString().slice(0,10),b=t.toISOString().slice(0,10);if(!(x.rd&&x.rd>=a&&x.rd<=b))return false}
   return true;
 }
-const wbtn=(on,a,c="")=>`<button class="btn wb ${on?"on":"pri"} ${c}" ${a}>${on?'<span class="t1">✓ Watchlist</span><span class="t2">Remove</span>':"+ Watchlist"}</button>`;
-const dfActive=()=>{const f=S.df;return !!(f.genre||f.lo>0||f.hi<180||f.rate||f.theatres||f.sort!=="popularity.desc"||f.grp.length)};
-function dparams(page){
-  const f=S.df,p={page,include_adult:"false",sort_by:f.sort,"vote_count.gte":f.sort==="vote_average.desc"?500:20};
-  if(f.genre)p.with_genres=f.genre;
-  if(f.lo>0)p["with_runtime.gte"]=f.lo;
-  if(f.hi<180)p["with_runtime.lte"]=f.hi;
-  if(f.rate)p["vote_average.gte"]=f.rate;
-  if(f.theatres){const d=new Date(),t=d.toISOString().slice(0,10),a=new Date(d-42*864e5).toISOString().slice(0,10);Object.assign(p,{region:S.country,with_release_type:"2|3","release_date.gte":a,"release_date.lte":t})}
-  const ids=S.svc.filter(i=>f.grp.includes(baseName((S.provs[i]||{n:""}).n)));
+const wbtn=(on,a,c="")=>{const id=(a.match(/data-(?:add|mid)="(\d+)"/)||[])[1],fr=on&&id&&S.fresh.has(+id);return `<button class="btn wb ${on?"on":"pri"}${fr?" fresh":""} ${c}" ${a}${fr?` data-fid="${id}"`:""}>${on?'<span class="t1">✓ Watchlist</span><span class="t2">Remove</span>':"+ Watchlist"}</button>`};
+const freshF=()=>({genre:"",lo:0,hi:180,rate:0,sort:"popularity.desc",theatres:false,age:"",grp:[]});
+const FS=p=>p==="lf"?S.lf:S.df;
+const AGEOPTS=[["","Any age rating"],["G","G"],["PG","PG or lower"],["PG-13","PG-13 or lower"],["R","R or lower"]];
+const dfActive=()=>{const f=S.df;return !!(f.genre||f.lo>0||f.hi<180||f.rate||f.theatres||f.age||f.sort!=="popularity.desc"||f.grp.length)};
+function fparams(st,page,base){
+  const b=base||{},p=Object.assign({page,include_adult:"false"},b);
+  if(!b.sort_by){p.sort_by=st.sort;p["vote_count.gte"]=st.sort==="vote_average.desc"?500:20}
+  if(st.genre)p.with_genres=(b.with_genres?b.with_genres+",":"")+st.genre;
+  if(st.lo>0)p["with_runtime.gte"]=st.lo;
+  if(st.hi<180)p["with_runtime.lte"]=st.hi;
+  if(st.rate)p["vote_average.gte"]=Math.max(st.rate,Number(b["vote_average.gte"])||0);
+  if(st.age){p.certification_country="US";p["certification.lte"]=st.age}
+  if(st.theatres){const d=new Date(),t=d.toISOString().slice(0,10),a=new Date(d-42*864e5).toISOString().slice(0,10);Object.assign(p,{region:S.country,with_release_type:"2|3","release_date.gte":a,"release_date.lte":t})}
+  const ids=S.svc.filter(i=>st.grp.includes(baseName((S.provs[i]||{n:""}).n)));
   if(ids.length){p.with_watch_providers=ids.join("|");p.watch_region=S.country;p.with_watch_monetization_types="flatrate|free|ads"}
   return p;
 }
+const dparams=page=>fparams(S.df,page);
 const dfApply=()=>{S.popular=[];S.page=0;loadPopular()};
-function dFill(){const f=$("dfill");if(!f)return;f.style.left=S.df.lo/1.8+"%";f.style.width=(S.df.hi-S.df.lo)/1.8+"%";$("dlenl").textContent=rng(S.df.lo,S.df.hi);$("dflo").style.zIndex=S.df.lo>S.df.hi-30?5:2;$("dfhi").style.zIndex=3}
-function dsvHTML(){
-  const cc=S.country,g={};
-  S.svc.filter(i=>!S.pl[cc]||S.pl[cc].includes(i)).forEach(i=>{const p=S.provs[i];if(!p)return;const b=baseName(p.n);if(!g[b])g[b]={b,l:p.l}});
+function lfApply(){const D=S.lst;if(!D)return;if(D.L.src==="mdb"){drawList();return}D.items=[];D.page=0;D.more=false;loadList()}
+const fApply=p=>p==="lf"?lfApply():dfApply();
+function fFill(p){const st=FS(p),f=$(p+"fill");if(!f)return;f.style.left=st.lo/1.8+"%";f.style.width=(st.hi-st.lo)/1.8+"%";$(p+"len").textContent=rng(st.lo,st.hi);$(p+"lo").style.zIndex=st.lo>st.hi-30?5:2;$(p+"hi").style.zIndex=3}
+function fsvList(p){
+  const st=FS(p),cc=S.country,g={};
+  S.svc.filter(i=>!S.pl[cc]||S.pl[cc].includes(i)).forEach(i=>{const x=S.provs[i];if(!x)return;const b=baseName(x.n);if(!g[b])g[b]={b,l:x.l}});
   const arr=Object.values(g).sort((a,b)=>a.b.localeCompare(b.b));
-  S.df.grp=S.df.grp.filter(b=>g[b]);
+  st.grp=st.grp.filter(b=>g[b]);
   const link=`<button class="lk" data-tab="settings">settings page</button>`;
   if(!arr.length)return `<p class="meta" style="margin:0">Pick the services you have in the ${link} to filter by them.</p>`;
-  return `<div class="cklist">${arr.map(x=>`<label class="ckl"><input type="checkbox" data-dgrp="${encodeURIComponent(x.b)}"${S.df.grp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
+  return `<div class="cklist">${arr.map(x=>`<label class="ckl"><input type="checkbox" data-xgrp="${encodeURIComponent(x.b)}" data-xp="${p}"${st.grp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
 }
-const dfSide=()=>{
-  const f=S.df,gs=Object.entries(S.gmap).sort((a,b)=>a[1].localeCompare(b[1]));
-  return `<aside class="card filters"><div><label class="l" for="dfg">Genre</label><select id="dfg"><option value="">All genres</option>${gs.map(([id,n])=>`<option value="${id}"${String(id)===String(f.genre)?" selected":""}>${esc(n)}</option>`).join("")}</select></div>
-  <div><label class="l" for="dfs2">Sort by</label><select id="dfs2">${[["popularity.desc","Most popular"],["primary_release_date.desc","Newest first"],["vote_average.desc","Highest rated"]].map(([v,t])=>`<option value="${v}"${v===f.sort?" selected":""}>${t}</option>`).join("")}</select></div>
-  <div class="full"><label class="l" for="dflo">Length <span id="dlenl">${rng(f.lo,f.hi)}</span></label><div class="dual"><div class="fill" id="dfill"></div><input type="range" id="dflo" min="0" max="180" step="15" value="${f.lo}" aria-label="Minimum length"><input type="range" id="dfhi" min="0" max="180" step="15" value="${f.hi}" aria-label="Maximum length"></div></div>
-  <div class="full"><label class="l" for="dfr">Minimum audience rating <span id="dratel">${f.rate?f.rate.toFixed(1)+"+":"Any"}</span></label><input type="range" id="dfr" min="0" max="9" step="0.5" value="${f.rate}"></div>
-  <div class="full"><label class="ckl"><input type="checkbox" id="dft"${f.theatres?" checked":""}><span>In theatres now</span></label></div>
-  <div class="full"><span class="l" style="display:block">My streaming services</span><div id="dsv">${dsvHTML()}</div></div>
-  <div class="full"><button class="btn sm" data-dfreset="1">Reset filters</button></div></aside>`;
+const fSide=p=>{
+  const f=FS(p),gs=Object.entries(S.gmap).sort((a,b)=>a[1].localeCompare(b[1]));
+  return `<aside class="card filters"><div${p==="lf"?' class="full"':""}><label class="l" for="${p}g">Genre</label><select id="${p}g"><option value="">All genres</option>${gs.map(([id,n])=>`<option value="${id}"${String(id)===String(f.genre)?" selected":""}>${esc(n)}</option>`).join("")}</select></div>
+  ${p==="df"?`<div><label class="l" for="dfs">Sort by</label><select id="dfs">${[["popularity.desc","Most popular"],["primary_release_date.desc","Newest first"],["vote_average.desc","Highest rated"]].map(([v,t])=>`<option value="${v}"${v===f.sort?" selected":""}>${t}</option>`).join("")}</select></div>`:""}
+  <div class="full"><label class="l" for="${p}a">Age rating (US)</label><select id="${p}a">${AGEOPTS.map(([v,t])=>`<option value="${v}"${v===f.age?" selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="full"><label class="l" for="${p}lo">Length <span id="${p}len">${rng(f.lo,f.hi)}</span></label><div class="dual"><div class="fill" id="${p}fill"></div><input type="range" id="${p}lo" min="0" max="180" step="15" value="${f.lo}" aria-label="Minimum length"><input type="range" id="${p}hi" min="0" max="180" step="15" value="${f.hi}" aria-label="Maximum length"></div></div>
+  <div class="full"><label class="l" for="${p}r">Minimum audience rating <span id="${p}rate">${f.rate?f.rate.toFixed(1)+"+":"Any"}</span></label><input type="range" id="${p}r" min="0" max="9" step="0.5" value="${f.rate}"></div>
+  <div class="full"><label class="ckl"><input type="checkbox" id="${p}t"${f.theatres?" checked":""}><span>In theatres now</span></label></div>
+  <div class="full"><span class="l" style="display:block">My streaming services</span><div>${fsvList(p)}</div></div>
+  <div class="full"><button class="btn sm" data-freset="${p}">Reset filters</button></div></aside>`;
 };
 const LISTS=[
- {k:"imdb250",t:"IMDb Top 250",d:"The famous chart",src:"mdb",u:"linaspuransen",s:"top-250-movies",h:45},
+ {k:"imdb250",t:"IMDb Top 250",d:"The famous chart",src:"mdb",h:45},
  {k:"top",t:"Top Rated of All Time",d:"Highest audience scores",q:{sort_by:"vote_average.desc","vote_count.gte":8000},h:210},
  {k:"classic",t:"Golden Age Classics",d:"Before 1970",q:{"primary_release_date.lte":"1969-12-31",sort_by:"vote_average.desc","vote_count.gte":1000},h:30},
  {k:"70s",t:"The 70s",d:"New Hollywood and more",q:{"primary_release_date.gte":"1970-01-01","primary_release_date.lte":"1979-12-31",sort_by:"vote_average.desc","vote_count.gte":1500},h:20},
@@ -450,31 +468,68 @@ const LISTS=[
  {k:"romance",t:"Romance",d:"Date night",q:{with_genres:"10749",sort_by:"vote_average.desc","vote_count.gte":2500},h:330},
  {k:"thriller",t:"Edge-of-Your-Seat Thrillers",d:"Tense and twisty",q:{with_genres:"53",sort_by:"vote_average.desc","vote_count.gte":3000},h:260}
 ];
-const listsBlock=()=>`<section class="lists"><h2 style="margin:0 0 10px;font-size:1.15rem">Lists</h2>${hs(LISTS,L=>`<button class="ltile" data-lst="${L.k}" style="--h:${L.h}"><b>${esc(L.t)}</b><small>${esc(L.d)}</small></button>`)}</section>`;
-async function openList(k){const L=LISTS.find(x=>x.k===k);if(!L)return;S.lst={k,L,items:[],page:0,pos:0,all:null,more:false,status:"load"};drawList();await loadList()}
+let lpMem={};try{lpMem=JSON.parse(ls.get("pf-lp")||"{}")}catch(e){}
+const listTiles=()=>hs(LISTS,L=>{const pics=((lpMem[L.k]||{}).pics||[]).slice(0,4);return `<button class="ltile" data-lst="${L.k}" style="--h:${L.h}">${pics.length?`<span class="lpics">${pics.map(p=>`<img src="https://image.tmdb.org/t/p/w185${esc(p)}" alt="" loading="lazy">`).join("")}</span>`:""}<span class="ltint"></span><span class="lt2"><b>${esc(L.t)}</b><small>${esc(L.d)}</small></span></button>`});
+const listsBlock=()=>`<section class="lists"><h2 style="margin:0 0 10px;font-size:1.15rem">Lists</h2><div id="lrow">${listTiles()}</div></section>`;
+const paintLists=()=>{const el=$("lrow");if(el)el.innerHTML=listTiles()};
+async function loadListPics(){
+  const need=LISTS.filter(L=>{const e=lpMem[L.k];return !(e&&Date.now()-e.t<(e.fail?36e5:864e5))});
+  let i=0;
+  const w=async()=>{while(i<need.length){const L=need[i++];
+    try{
+      let posters=[];
+      if(L.src==="mdb"){
+        const r=await fetch(API+"/list?k="+L.k);if(!r.ok)throw new Error("x");
+        const items=shuffle(((await r.json()).items||[]).slice(0,10)).slice(0,4);
+        posters=(await Promise.all(items.map(async it=>{try{const f=await tm("/find/"+it.imdb,{external_source:"imdb_id"});return ((f.movie_results||[])[0]||{}).poster_path}catch(e){return null}}))).filter(Boolean);
+      }else{
+        const p=await tm("/discover/movie",Object.assign({include_adult:"false",page:1},L.q));
+        posters=shuffle(p.results.slice(0,10).map(m=>m.poster_path).filter(Boolean)).slice(0,4);
+      }
+      lpMem[L.k]=posters.length?{t:Date.now(),pics:posters}:{t:Date.now(),pics:[],fail:1};
+    }catch(e){lpMem[L.k]={t:Date.now(),pics:[],fail:1}}
+    ls.set("pf-lp",JSON.stringify(lpMem));paintLists()}};
+  await Promise.all([w(),w(),w()]);
+}
+async function openList(k){const L=LISTS.find(x=>x.k===k);if(!L)return;S.lf=freshF();S.lst={k,L,items:[],page:0,pos:0,all:null,more:false,status:"load"};drawList();await loadList()}
 async function loadList(){
   const D=S.lst,L=D.L;D.status="load";drawList();
   try{
     if(L.src==="mdb"){
-      if(!D.all){const r=await fetch(API+"/list?user="+L.u+"&slug="+L.s);if(!r.ok)throw new Error(String(r.status));D.all=(await r.json()).items||[];if(!D.all.length)throw new Error("empty")}
+      if(!D.all){
+        const r=await fetch(API+"/list?k="+L.k);
+        if(!r.ok){let j={};try{j=await r.json()}catch(e){}const er=new Error(String(r.status));er.info=(j.tried||[]).join(", ");throw er}
+        D.all=(await r.json()).items||[];if(!D.all.length)throw new Error("empty")}
       const batch=D.all.slice(D.pos,D.pos+20);D.pos+=20;
-      const res=await Promise.all(batch.map(async it=>{try{const f=await tm("/find/"+it.imdb,{external_source:"imdb_id"});return (f.movie_results||[])[0]||null}catch(e){return null}}));
+      const res=await Promise.all(batch.map(async it=>{try{const f=await tm("/find/"+it.imdb,{external_source:"imdb_id"}),m=(f.movie_results||[])[0];if(!m)return null;try{m._d=await tm("/movie/"+m.id,{append_to_response:"release_dates,watch/providers"})}catch(e){}return m}catch(e){return null}}));
       res.filter(Boolean).forEach(m=>{if(!D.items.some(x=>x.id===m.id))D.items.push(m)});D.more=D.pos<D.all.length;
     }else{
-      const p=await tm("/discover/movie",Object.assign({include_adult:"false",page:D.page+1},L.q));D.page++;
+      const p=await tm("/discover/movie",fparams(S.lf,D.page+1,L.q));D.page++;
       p.results.forEach(m=>{if(!D.items.some(x=>x.id===m.id))D.items.push(m)});D.more=D.page<Math.min(p.total_pages,10);
     }
     D.status="";
-  }catch(e){D.status=e.message==="503"?"This list needs your MDBList key.":"Couldn’t load this list right now."}
+  }catch(e){D.status=e.message==="503"?"This list needs your MDBList key.":"Couldn’t load this list ("+e.message+(e.info?": "+e.info:"")+")."}
   if(S.lst===D)drawList();
 }
+const lcPass=m=>{const f=S.lf;if(f.genre&&!(m.genre_ids||[]).includes(+f.genre))return false;if(f.rate&&(m.vote_average||0)<f.rate)return false;if(f.theatres){const t=new Date(),a=new Date(t-42*864e5).toISOString().slice(0,10),b=t.toISOString().slice(0,10);if(!(m.release_date&&m.release_date>=a&&m.release_date<=b))return false}
+  const d=m._d;if(d){
+    if(d.runtime&&(d.runtime<f.lo||(f.hi<180&&d.runtime>f.hi)))return false;
+    if(f.age){const c=AGE[usCert(d)];if(!(c&&c<=AGE[f.age]))return false}
+    if(f.grp.length){const r=((d["watch/providers"]||{}).results||{})[S.country]||{},ids=[...(r.flatrate||[]),...(r.free||[]),...(r.ads||[])].map(p=>p.provider_id);if(!ids.some(i=>S.svc.includes(i)&&f.grp.includes(baseName((S.provs[i]||{n:""}).n))))return false}
+  }
+  return true};
+const lshown=()=>S.lst.L.src==="mdb"?S.lst.items.filter(lcPass):S.lst.items;
 function drawList(){
   const el=$("lst"),D=S.lst;document.body.style.overflow=(D||S.detail)?"hidden":"";
   if(!D){el.innerHTML="";return}
   const old=el.querySelector(".ov"),st=old?old.scrollTop:0;
-  const body=D.items.length?`<div class="grid">${D.items.map(mvCard).join("")}</div>`:"";
-  const msg=D.status==="load"?`<p class="meta" style="text-align:center">Loading…</p>`:D.status?`<p class="empty">${esc(D.status)}</p>`:"";
-  el.innerHTML=`<div class="ov" data-lov="1"><div class="dlg lstd" role="dialog" aria-modal="true" aria-label="${esc(D.L.t)}"><button class="btn cl" data-lstclose="1" aria-label="Close">✕</button><div class="dbody nohero"><h2 style="margin:0">${esc(D.L.t)}</h2><p class="meta" style="margin:4px 0 14px">${esc(D.L.d)}</p>${D.items.length?`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-addall="1">Add all ${D.items.length} shown</button></div>`:""}${body}${msg}${D.more&&D.status!=="load"?`<p style="text-align:center;margin-top:16px"><button class="btn pri" data-lstmore="1">Load more</button></p>`:""}</div></div></div>`;
+  const items=lshown(),inWl=items.filter(m=>has(m.id)).length,f=S.lf;
+  const body=items.length?`<div class="grid">${items.map(mvCard).join("")}</div>`:"";
+  const note="";
+  const msg=D.status==="load"?`<p class="meta" style="text-align:center">Loading…</p>`:D.status?`<p class="empty">${esc(D.status)}</p>`:(!items.length?`<p class="empty">Nothing here matches these filters.</p>`:"");
+  const acts=items.length?`<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn pri" data-addall="1">Add all ${items.length} shown</button>${inWl?`<button class="btn del" data-rmall="1">Remove all ${inWl} shown</button>`:""}</div>`:"";
+  el.innerHTML=`<div class="ov" data-lov="1"><div class="dlg lstd" role="dialog" aria-modal="true" aria-label="${esc(D.L.t)}"><button class="btn cl" data-lstclose="1" aria-label="Close">✕</button><div class="dbody nohero"><h2 style="margin:0">${esc(D.L.t)}</h2><p class="meta" style="margin:4px 0 14px">${esc(D.L.d)}</p><div class="dlay">${fSide("lf")}<div class="dmain">${note}${acts}${body}${msg}${D.more&&D.status!=="load"?`<p style="text-align:center;margin-top:16px"><button class="btn pri" data-lstmore="1">Load more</button></p>`:""}</div></div></div></div></div>`;
+  fFill("lf");
   const n=el.querySelector(".ov");if(n)n.scrollTop=st;
   const c=el.querySelector(".cl");if(c&&!D.focused){c.focus();D.focused=1}
 }
@@ -493,26 +548,30 @@ const ratsHTML=(d,r)=>{if(!r)return "";return [r.imdb?rchip("imdb",r.imdb.toFixe
 const COUNTRIES=(()=>{const nm=c=>{try{return new Intl.DisplayNames(["en"],{type:"region"}).of(c)||c}catch(e){return c}};const rest="AR AT AZ BE BO BR BG CL CO CR HR CY CZ DK EC SV EE FI FR DE GR GT HN HK HU IS IN ID IE IL IT JP LT MY MX MD NL NZ MK NO PA PE PH PL PT RO RS SG SK SI ZA KR ES SE CH TH TR UA AE VE VN".split(" ").map(c=>[c,nm(c)]).sort((a,b)=>a[1].localeCompare(b[1]));return [...["US","CA","GB","AU"].map(c=>[c,nm(c)]),...rest]})();
 const TOPS=[["netflix","Netflix","n"],["prime","Prime Video","p"],["hbo","HBO Max","h"],["disney","Disney+","d"],["hulu","Hulu","u"],["apple","Apple TV","a"],["paramount","Paramount+","m"],["crave","Crave","c"]];
 const TOPAVAIL={AR:"nphdam",AU:"nphdam",AT:"nphdam",AZ:"n",BE:"nphda",BO:"nphd",BR:"nphdam",BG:"nphda",CA:"npdacm",CL:"nphdam",CO:"nphdam",CR:"nphd",HR:"nphd",CY:"npha",CZ:"nphda",DK:"nphda",EC:"nhdm",SV:"nphd",EE:"nhda",FI:"nphda",FR:"nphdam",DE:"nphdam",GR:"npda",GT:"nphd",HN:"nphd",HK:"nphda",HU:"nphda",IS:"nphd",IN:"npa",ID:"npha",IE:"nphdam",IL:"npha",IT:"nphdam",JP:"npda",LT:"nphda",MY:"nphda",MX:"nphdam",MD:"npha",NL:"nphda",NZ:"npda",MK:"nphd",NO:"nphda",PA:"nphdam",PE:"nhdm",PH:"nphda",PL:"nphda",PT:"nphda",RO:"nphd",RS:"nphd",SG:"nphda",SK:"n",SI:"nhd",ZA:"npda",KR:"npda",ES:"nphda",SE:"nphda",CH:"nphdam",TH:"npha",TR:"nphda",UA:"npa",AE:"npa",GB:"nphdam",US:"nphduam",VE:"nphd",VN:"na"};
-const topAvail=()=>TOPS.filter(t=>(TOPAVAIL[S.country]||"").includes(t[2])&&!S.noTop.has(S.country+"|"+t[0]));
+const topAvail=()=>TOPS.filter(t=>(TOPAVAIL[S.country]||"").includes(t[2])&&topOK(S.country+"|"+t[0]));
 let topMem={};try{topMem=JSON.parse(ls.get("pf-top")||"{}")}catch(e){}
+const topOK=k=>{const e=topMem[k];return !!(e&&Date.now()-e.t<864e5&&e.o.length>=5)};
+const topKnown=k=>{const e=topMem[k];return !!(e&&Date.now()-e.t<864e5)};
+const topToM=a=>a.map(x=>({id:x.id,title:x.t,release_date:x.y?x.y+"-01-01":"",poster_path:null,genre_ids:[],_p:x.p}));
+function pickTop(){
+  const av=topAvail();
+  if(av.length&&!av.some(t=>t[0]===S.topSvc))S.topSvc=av[0][0];
+  const e=av.length?topMem[S.country+"|"+S.topSvc]:null;
+  S.top=e?topToM(e.o):[];render();
+}
 async function loadTop(){
   if(S.topOff===true)return;
-  const av=topAvail();if(!av.length){S.top=[];S.topMsg="";render();return}
-  if(!av.some(t=>t[0]===S.topSvc))S.topSvc=av[0][0];
-  const sv=S.topSvc,cc=S.country,k=cc+"|"+sv,e=topMem[k];
-  const toM=a=>a.map(x=>({id:x.id,title:x.t,release_date:x.y?x.y+"-01-01":"",poster_path:null,genre_ids:[],_p:x.p}));
-  if(e&&e.o.length>=5&&Date.now()-e.t<216e5){S.top=toM(e.o);S.topMsg="";render();return}
-  S.top=[];S.topMsg="load";render();
-  try{
-    const r=await fetch(API+"/top?service="+sv+"&country="+cc.toLowerCase());
-    if(r.status===503){S.topOff=true;render();return}
-    if(!r.ok)throw new Error(r.status);
-    const j=await r.json(),o=j.items||[];
-    if(sv!==S.topSvc||cc!==S.country)return;
-    if(o.length<5){S.noTop.add(k);return loadTop()}
-    topMem[k]={t:Date.now(),o};ls.set("pf-top",JSON.stringify(topMem));S.top=toM(o);S.topMsg="";
-  }catch(err){if(sv!==S.topSvc||cc!==S.country)return;S.topMsg="err"}
-  render();
+  const cc=S.country,need=TOPS.filter(t=>(TOPAVAIL[cc]||"").includes(t[2])&&!topKnown(cc+"|"+t[0]));
+  S.topBusy=need.length>0;pickTop();
+  let i=0;
+  const w=async()=>{while(i<need.length){const t=need[i++];if(cc!==S.country||S.topOff===true)return;
+    try{const r=await fetch(API+"/top?service="+t[0]+"&country="+cc.toLowerCase());
+      if(r.status===503){S.topOff=true;break}
+      if(r.ok){const o=(await r.json()).items||[];topMem[cc+"|"+t[0]]={t:Date.now(),o};ls.set("pf-top",JSON.stringify(topMem))}
+    }catch(e){}
+    if(cc===S.country)pickTop()}};
+  await Promise.all([w(),w()]);
+  S.topBusy=false;if(cc===S.country)pickTop();
 }
 const flag=(c,h=15)=>`<img class="flag" src="https://flagcdn.com/w40/${String(c).toLowerCase()}.png" srcset="https://flagcdn.com/w80/${String(c).toLowerCase()}.png 2x" alt="" loading="lazy" style="height:${h}px">`;
 const cname=c=>(COUNTRIES.find(x=>x[0]===c)||[0,c])[1];
@@ -526,10 +585,12 @@ function pickCountry(c,id){
   render();loadTop();loadProvList();if(S.df.theatres||S.df.grp.length)dfApply()
 }
 const topBlock=()=>{
-  const av=topAvail();if(S.topOff===true||!av.length)return "";
+  if(S.topOff===true)return "";
+  const av=topAvail();
+  if(!av.length)return S.topBusy?`<section class="t10"><h2 style="margin:0 0 10px;font-size:1.15rem">Top Movies</h2><p class="meta">Loading…</p></section>`:"";
   const sn=(TOPS.find(t=>t[0]===S.topSvc)||[0,""])[1];
-  const body=S.topMsg==="load"?`<p class="meta">Loading…</p>`:S.topMsg==="err"?`<p class="meta">Couldn’t load this list right now.</p>`:hs(S.top,(m,i)=>`<div class="tc"><button class="mvb pw" data-open="${m.id}"><span class="rkn">${i+1}</span>${m._p?`<img class="pp" src="${esc(m._p)}" alt="" loading="lazy">`:`<div class="pp"></div>`}<span class="ovt"><span class="t">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span></span></button>${wbtn(has(m.id),`data-add="${m.id}"`,"sm")}</div>`);
-  return `<section class="t10"><h2 style="margin:0 0 10px;font-size:1.15rem">Top 10 on ${esc(sn)} <span class="meta cfl">${flag(S.country,13)} ${esc(cname(S.country))}</span></h2><div class="pl" style="margin-bottom:12px">${av.map(([id,n])=>`<button class="sv" data-top="${id}" aria-pressed="${S.topSvc===id}">${n}</button>`).join("")}</div>${body}</section>`;
+  const body=hs(S.top,(m,i)=>`<div class="tc"><button class="mvb pw" data-open="${m.id}"><span class="rkn">${i+1}</span>${m._p?`<img class="pp" src="${esc(m._p)}" alt="" loading="lazy">`:`<div class="pp"></div>`}<span class="ovt"><span class="t">${esc(m.title)}</span><span class="meta">${esc((m.release_date||"").slice(0,4))}</span></span></button>${wbtn(has(m.id),`data-add="${m.id}"`,"sm")}</div>`);
+  return `<section class="t10"><h2 style="margin:0 0 10px;font-size:1.15rem">Top Movies on ${esc(sn)} <span class="meta cfl">${flag(S.country,13)} ${esc(cname(S.country))}</span></h2><div class="pl" style="margin-bottom:12px">${av.map(([id,n])=>`<button class="sv" data-top="${id}" aria-pressed="${S.topSvc===id}">${n}</button>`).join("")}</div>${body}</section>`;
 };
 const ccOpts=()=>COUNTRIES.map(([c,n])=>`<option value="${c}"${c===S.country?" selected":""}>${n}</option>`).join("");
 let saMem={};try{saMem=JSON.parse(ls.get("pf-sa")||"{}")}catch(e){}
@@ -622,7 +683,7 @@ const hs=(a,f)=>a.length?`<div class="hs">${a.map(f).join("")}</div>`:"";
 const sec=(t,h)=>h?`<h3 class="sh">${t}</h3>${h}`:"";
 const pBtn=(p,sub)=>`<button class="pc mvb" data-person="${p.id}">${av(p)}<span class="nm">${esc(p.name)}</span>${sub?`<span class="meta" style="font-size:.75rem">${esc(sub)}</span>`:""}</button>`;
 const mBtn=m=>`<button class="pc mvb" data-open="${m.id}">${img(m.poster_path,"sp","w185")}<span class="nm">${esc(m.title)}</span><span class="meta" style="font-size:.75rem">${esc((m.release_date||"").slice(0,4))}</span></button>`;
-const mBtns=d=>`${wbtn(has(d.id),'data-dadd="1"')}<button class="btn" data-dwatch="1">${isW(d.id)?"✓ Watched (undo)":"Mark as watched"}</button>`;
+const mBtns=d=>`${wbtn(has(d.id),`data-dadd="1" data-mid="${d.id}"`)}<button class="btn" data-dwatch="1">${isW(d.id)?"✓ Watched (undo)":"Mark as watched"}</button>`;
 const btnsUpd=()=>{const a=document.querySelector(".dact");if(a&&S.detail&&S.detail.d)a.innerHTML=mBtns(S.detail.d)};
 async function openDetail(type,id,hist){
   const h=hist||(S.detail&&S.detail.d?[...(S.detail.hist||[]),{type:S.detail.type,id:S.detail.id}]:[]);
@@ -691,7 +752,7 @@ function discoverView(){
   }
   if(!S.results)h+=topBlock()+listsBlock();
   if(S.results&&S.people.length)h+=`<h2 style="margin:0 0 10px;font-size:1.15rem">People</h2>${hs(S.people,p=>pBtn(p,p.known_for_department))}`;
-  if(!S.results)h+=`<div class="dlay">${dfSide()}<div class="dmain">`;
+  if(!S.results)h+=`<div class="dlay">${fSide("df")}<div class="dmain">`;
   h+=`<h2 style="margin:14px 0 10px;font-size:1.15rem">${S.results?"Movies":"Popular movies"}</h2>`;
   if(S.status)h+=`<p class="meta">${esc(S.status)}</p>`;
   h+=cards.length?`<div class="grid">${cards.map(mvCard).join("")}</div>`:(S.status||S.people.length?"":`<p class="empty">Nothing found.</p>`);
@@ -716,7 +777,7 @@ function rankView(){
   h+=`<h2 style="margin:0 0 10px;font-size:1.15rem;text-align:center">Tap your 5 in order, best first</h2><div class="pk5">`+S.five.map(by).map(x=>{const i=S.picks.indexOf(x.id);return `<button class="card row pk" data-pick="${x.id}" aria-pressed="${i>=0}"><span class="num">${i>=0?i+1:""}</span>${img(x.poster,"th")}<span class="grow"><span class="t">${esc(x.name)}</span><br><span class="meta">${esc(meta(x))}${rowRats(x)}</span></span></button>`}).join("")+`</div>`;
   return h+`<div class="row ctr"><button class="btn pri" data-lock="1" ${S.picks.length<5?"disabled":""}>Lock in ranking</button><button class="btn" data-clearpicks="1">Reset</button><button class="btn" data-skip5="1">Skip</button></div>${bar}`;
 }
-const canDrag=()=>S.f.sort==="rank"&&!S.f.genre&&S.f.lo===0&&S.f.hi===180&&!S.f.rate&&!S.fgrp.length&&!S.f.theatres;
+const canDrag=()=>S.f.sort==="rank"&&!S.f.genre&&S.f.lo===0&&S.f.hi===180&&!S.f.rate&&!S.fgrp.length&&!S.f.theatres&&!S.f.age;
 function listHTML(){
   const {order,lab}=rankInfo(),rows=order.filter(passes),k=S.f.sort;
   if(!S.items.length)return `<p class="empty">Your watchlist is empty. Add movies from Discover.</p>`;
@@ -735,6 +796,7 @@ function watchView(){
   const so=[["rank","My ranking"],["agea","Age rating: low to high"],["aged","Age rating: high to low"],["len","Length: short to long"],["rate","Rating: high to low"]];
   return `<p class="desc">You want to finish your watchlist before you kick the bucket, don’t ya!?! When you’re on your deathbed, find comfort in the fact that you watched all the movies you wanted to get to. “Thanks Pick-a-Flick”, you’ll say...</p><div class="wlay"><aside class="card filters"><div><label class="l" for="fg">Genre</label><select id="fg"><option value="">All genres</option>${gs.map(g=>`<option${g===f.genre?" selected":""}>${esc(g)}</option>`).join("")}</select></div>
   <div><label class="l" for="fs">Sort by</label><select id="fs">${so.map(([v,t])=>`<option value="${v}"${v===f.sort?" selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="full"><label class="l" for="fage">Age rating (US)</label><select id="fage">${AGEOPTS.map(([v,t])=>`<option value="${v}"${v===f.age?" selected":""}>${t}</option>`).join("")}</select></div>
   <div class="full"><label class="ckl"><input type="checkbox" id="ftheatre"${f.theatres?" checked":""}><span>In theatres now</span></label></div>
   <div class="full"><span class="l" style="display:block">My streaming services</span><div id="fsv">${fsvHTML()}</div></div>
   <div class="full"><label class="l" for="flo">Length <span id="lenl">${rng(f.lo,f.hi)}</span></label><div class="dual"><div class="fill" id="fill"></div><input type="range" id="flo" min="0" max="180" step="15" value="${f.lo}" aria-label="Minimum length"><input type="range" id="fhi" min="0" max="180" step="15" value="${f.hi}" aria-label="Maximum length"></div></div>
@@ -781,7 +843,7 @@ function render(){
   const had=document.activeElement&&document.activeElement.id==="q";
   $("view").innerHTML={discover:discoverView,rank:rankView,watchlist:watchView,settings:settingsView}[S.tab]();
   if(S.tab==="watchlist")updFill();
-  if(S.tab==="discover")dFill();
+  if(S.tab==="discover")fFill("df");
   if(S.tab==="settings")paintSvc();
   if(had&&$("q")){const q=$("q");q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
@@ -809,13 +871,14 @@ document.addEventListener("click",e=>{
   else if(d.locok){S.locAsk=false;ls.set("pf-cc",S.country);drawLoc();render();loadTop();loadProvList();if(S.detail&&S.detail.d&&$("where")){$("where").innerHTML=whereHTML(S.detail.d);loadStreaming(S.detail.d)}}
   else if(d.sgrp){const x=svcGroups().g[decodeURIComponent(d.sgrp)];if(x){const all=x.ids.every(i=>S.svc.includes(i));x.ids.forEach(i=>{const k=S.svc.indexOf(i);if(all){if(k>=0)S.svc.splice(k,1)}else if(k<0)S.svc.push(i)});saveSvc();$("svcs").innerHTML=svcHTML();drawWL()}}
   else if(d.sx){const b=decodeURIComponent(d.sx);S.sx.has(b)?S.sx.delete(b):S.sx.add(b);paintSvc()}
-  else if(d.top){S.topSvc=d.top;loadTop()}
+  else if(d.top){S.topSvc=d.top;pickTop()}
   else if(d.themeSet){theme=d.themeSet;ls.set("pf-theme",theme);applyTheme();render()}
   else if(d.lst)openList(d.lst);
   else if(d.lstclose){S.lst=null;drawList()}
   else if(d.lstmore)loadList();
   else if(d.addall){S.lst.items.forEach(m=>{if(!has(m.id))addMovie(m,true)});enrich();render();drawList()}
-  else if(d.dfreset){S.df={genre:"",lo:0,hi:180,rate:0,sort:"popularity.desc",theatres:false,grp:[]};dfApply()}
+  else if(d.freset){const p=d.freset;if(p==="lf")S.lf=freshF();else S.df=freshF();fApply(p)}
+  else if(d.rmall){lshown().forEach(m=>{if(has(m.id)){removeItem("t"+m.id);S.fresh.delete(m.id)}});render();drawList()}
   else if(d.cpt){const l=b.nextElementSibling,open=l.hidden;closeCps();if(open){l.hidden=false;b.setAttribute("aria-expanded","true");const sel=l.querySelector('[aria-selected="true"]');if(sel)sel.scrollIntoView({block:"nearest"})}}
   else if(d.ccv)pickCountry(d.ccv,d.ccid);
   else if(d.svall){S.svAll=!S.svAll;paintSvc()}
@@ -844,9 +907,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{
   const t=e.target;
   if(t.id==="q"){S.q=t.value;clearTimeout(st);st=setTimeout(()=>doSearch(S.q),400)}
-  else if(t.id==="dflo"){S.df.lo=Math.min(+t.value,S.df.hi);t.value=S.df.lo;dFill()}
-  else if(t.id==="dfhi"){S.df.hi=Math.max(+t.value,S.df.lo);t.value=S.df.hi;dFill()}
-  else if(t.id==="dfr"){S.df.rate=+t.value;$("dratel").textContent=S.df.rate?S.df.rate.toFixed(1)+"+":"Any"}
+  else if(/^(df|lf)(lo|hi|r)$/.test(t.id||"")){const p=t.id.slice(0,2),k=t.id.slice(2),st=FS(p);if(k==="lo"){st.lo=Math.min(+t.value,st.hi);t.value=st.lo;fFill(p)}else if(k==="hi"){st.hi=Math.max(+t.value,st.lo);t.value=st.hi;fFill(p)}else{st.rate=+t.value;$(p+"rate").textContent=st.rate?st.rate.toFixed(1)+"+":"Any"}}
   else if(t.id==="flo"){S.f.lo=Math.min(+t.value,S.f.hi);t.value=S.f.lo;updFill();drawWL()}
   else if(t.id==="fhi"){S.f.hi=Math.max(+t.value,S.f.lo);t.value=S.f.hi;updFill();drawWL()}
   else if(t.id==="fr"){S.f.rate=+t.value;$("ratel").textContent=rateTxt();drawWL()}
@@ -854,13 +915,11 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="fg"){S.f.genre=t.value;drawWL()}
+  else if(t.id==="fage"){S.f.age=t.value;drawWL()}
   else if(t.id==="ftheatre"){S.f.theatres=t.checked;drawWL()}
   else if(t.dataset.fgrp!==undefined){const b=decodeURIComponent(t.dataset.fgrp),k=S.fgrp.indexOf(b);if(t.checked){if(k<0)S.fgrp.push(b)}else if(k>=0)S.fgrp.splice(k,1);drawWL()}
-  else if(t.id==="dfg"){S.df.genre=t.value;dfApply()}
-  else if(t.id==="dfs2"){S.df.sort=t.value;dfApply()}
-  else if(t.id==="dft"){S.df.theatres=t.checked;dfApply()}
-  else if(t.id==="dflo"||t.id==="dfhi"||t.id==="dfr"){dfApply()}
-  else if(t.dataset.dgrp!==undefined){const b=decodeURIComponent(t.dataset.dgrp),k=S.df.grp.indexOf(b);if(t.checked){if(k<0)S.df.grp.push(b)}else if(k>=0)S.df.grp.splice(k,1);dfApply()}
+  else if(/^(df|lf)(g|s|t|a|lo|hi|r)$/.test(t.id||"")){const p=t.id.slice(0,2),k=t.id.slice(2),st=FS(p);if(k==="g")st.genre=t.value;else if(k==="s")st.sort=t.value;else if(k==="t")st.theatres=t.checked;else if(k==="a")st.age=t.value;fApply(p)}
+  else if(t.dataset.xgrp!==undefined){const st=FS(t.dataset.xp),b=decodeURIComponent(t.dataset.xgrp),k=st.grp.indexOf(b);if(t.checked){if(k<0)st.grp.push(b)}else if(k>=0)st.grp.splice(k,1);fApply(t.dataset.xp)}
   else if(t.dataset.sgrp!==undefined){const x=svcGroups().g[decodeURIComponent(t.dataset.sgrp)];if(x){x.ids.forEach(i=>{const k=S.svc.indexOf(i);if(t.checked){if(k<0)S.svc.push(i)}else if(k>=0)S.svc.splice(k,1)});saveSvc();paintSvc();drawWL()}}
   else if(t.dataset.svc!==undefined){const i=+t.dataset.svc,k=S.svc.indexOf(i);if(t.checked){if(k<0)S.svc.push(i)}else if(k>=0)S.svc.splice(k,1);saveSvc();paintSvc();drawWL()}
   else if(t.id==="fsrc"){S.f.src=t.value;S.f.rate=0;render()}
@@ -879,7 +938,10 @@ document.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.close
   const ids=[...document.querySelectorAll("#wl .card.row")].map(r=>r.dataset.id),id=g.dataset.dg,i=ids.indexOf(id),j=i+(e.key==="ArrowUp"?-1:1);
   if(j<0||j>=ids.length)return;ids.splice(i,1);ids.splice(j,0,id);reorder(id,ids);const n=document.querySelector(`[data-dg="${id}"]`);if(n)n.focus()});
 if(!ls.get("pf-cc"))initLoc();
+const unfresh=e=>{const b=e.target.closest&&e.target.closest(".btn.fresh");if(!b)return;if(e.relatedTarget&&b.contains(e.relatedTarget))return;b.classList.remove("fresh");S.fresh.delete(+b.dataset.fid)};
+document.addEventListener("mouseout",unfresh);document.addEventListener("focusout",unfresh);
 applyTheme();render();if(ls.get("pf-cc")){loadTop();loadProvList()}
+loadListPics();
 loadPopular().then(enrich);
 </script>
 </body>
