@@ -262,6 +262,8 @@ footer a{color:var(--hbhi)}
 .lpics img{width:100%;height:100%;object-fit:cover;display:block}
 .ltint{position:absolute;inset:0;background:linear-gradient(135deg,hsl(var(--h) 65% 38% / .62),hsl(calc(var(--h) + 45) 65% 22% / .82))}
 .lt2{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;margin-top:auto;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.svsort{width:auto;font-size:.8rem;padding:4px 8px;margin:0 0 8px}
+.svdiv{height:3px;border-radius:3px;margin:8px 4px;background:linear-gradient(90deg,var(--hb),var(--hbhi),transparent)}
 @media (max-width:480px){h1{font-size:2.1rem}nav button svg{display:none}}
 </style>
 </head>
@@ -340,19 +342,19 @@ function markWatched(w){
   if(!S.watched.some(y=>w.tid?y.tid===w.tid:y.name===w.name&&y.year===w.year))S.watched.push({tid:w.tid||0,name:w.name,year:w.year,poster:w.poster});
   save();saveW();
 }
-const provMap=d=>{const o={},r=(d["watch/providers"]||{}).results||{};for(const c in r){const x=r[c],ids=[...(x.flatrate||[]),...(x.free||[]),...(x.ads||[])].map(p=>{S.provs[p.provider_id]={n:p.provider_name,l:p.logo_path};return p.provider_id});if(ids.length)o[c]=[...new Set(ids)]}saveP();return o};
+const provMap=d=>{const o={},r=(d["watch/providers"]||{}).results||{};for(const c in r){const x=r[c],ids=[...(x.flatrate||[]),...(x.free||[]),...(x.ads||[]),...(x.rent||[]),...(x.buy||[])].map(p=>{S.provs[p.provider_id]={n:p.provider_name,l:p.logo_path};return p.provider_id});if(ids.length)o[c]=[...new Set(ids)]}saveP();return o};
 const usCert=d=>{const us=((d.release_dates||{}).results||[]).find(r=>r.iso_3166_1==="US"),c=us&&us.release_dates.find(x=>x.certification);return c?c.certification:"NR"};
-function applyD(it,d){it.tid=d.id;it.poster=d.poster_path||it.poster;it.genres=d.genres.map(g=>g.name);it.rt=d.runtime||0;it.rate=d.vote_average||it.rate;it.cert=usCert(d);it.imdbId=d.imdb_id||it.imdbId;it.prov=provMap(d);it.rd=d.release_date||"";it.pv=1}
+function applyD(it,d){it.tid=d.id;it.poster=d.poster_path||it.poster;it.genres=d.genres.map(g=>g.name);it.rt=d.runtime||0;it.rate=d.vote_average||it.rate;it.cert=usCert(d);it.imdbId=d.imdb_id||it.imdbId;it.prov=provMap(d);it.pvv=2;it.rd=d.release_date||"";it.pv=1}
 async function enrich(){
   if(S.omdbOff===undefined){try{await fetchRatings(603,"tt0133093");S.omdbOff=false}catch(e){S.omdbOff=e.message==="503"}}
-  const need=x=>!x.tid||x.cert===undefined||x.prov===undefined||x.rd===undefined||((x.imdbR===undefined||(S.rsrc==="mdblist"&&x.rsrc!=="mdblist"))&&!S.omdbOff);
+  const need=x=>!x.tid||x.cert===undefined||x.prov===undefined||x.rd===undefined||x.pvv!==2||((x.imdbR===undefined||(S.rsrc==="mdblist"&&x.rsrc!=="mdblist"))&&!S.omdbOff);
   const todo=S.items.filter(x=>need(x)&&!S.seen.has(x.id)&&!(x.pv===1&&!x.tid));if(!todo.length)return;
   const total=todo.length;let done=0;
   const w=async()=>{while(todo.length){const it=todo.shift();S.seen.add(it.id);
     try{
       if(!it.tid){const r=await tm("/search/movie",Object.assign({query:it.name},it.year?{year:it.year}:{}));if(r.results[0])it.tid=r.results[0].id;else it.pv=1}
       if(it.tid){applyD(it,await tm("/movie/"+it.tid,{append_to_response:"release_dates,watch/providers"}));
-        if((it.imdbR===undefined||(S.rsrc==="mdblist"&&it.rsrc!=="mdblist"))&&!S.omdbOff){try{const r=await fetchRatings(it.tid,it.imdbId);it.imdbR=r.imdb;it.rtR=r.rt;it.raR=r.ra;it.lbR=r.lb;it.rsrc=S.rsrc}catch(e){if(e.message==="503")S.omdbOff=true}}}
+        if((it.imdbR===undefined||(S.rsrc==="mdblist"&&it.rsrc!=="mdblist"))&&!S.omdbOff){try{const r=await fetchRatings(it.tid,it.imdbId);it.imdbR=r.imdb;it.rtR=r.rt;it.raR=r.ra;it.lbR=r.lb;it.rsrc=S.rsrc}catch(e){if(e.message==="503"||e.message==="429")S.omdbOff=true}}}
     }catch(e){}
     done++;S.msg=`Updating your titles… ${done}/${total}`;const el=$("msg");if(el)el.textContent=S.msg}};
   await Promise.all([w(),w(),w(),w()]);S.msg="Finished updating your titles.";save();render();
@@ -433,11 +435,11 @@ function fFill(p){const st=FS(p),f=$(p+"fill");if(!f)return;f.style.left=st.lo/1
 function fsvList(p){
   const st=FS(p),cc=S.country,g={};
   S.svc.filter(i=>!S.pl[cc]||S.pl[cc].includes(i)).forEach(i=>{const x=S.provs[i];if(!x)return;const b=baseName(x.n);if(!g[b])g[b]={b,l:x.l}});
-  const arr=Object.values(g).sort((a,b)=>a.b.localeCompare(b.b));
+  const arr=svSorted(Object.values(g));
   st.grp=st.grp.filter(b=>g[b]);
   const link=`<button class="lk" data-tab="settings">settings page</button>`;
   if(!arr.length)return `<p class="meta" style="margin:0">Pick the services you have in the ${link} to filter by them.</p>`;
-  return `<div class="cklist">${arr.map(x=>`<label class="ckl"><input type="checkbox" data-xgrp="${encodeURIComponent(x.b)}" data-xp="${p}"${st.grp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
+  return `${svSel()}<div class="cklist">${arr.map(x=>x.div?svDiv:`<label class="ckl"><input type="checkbox" data-xgrp="${encodeURIComponent(x.b)}" data-xp="${p}"${st.grp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
 }
 const fSide=p=>{
   const f=FS(p),gs=Object.entries(S.gmap).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -527,8 +529,8 @@ function drawList(){
   const body=items.length?`<div class="grid">${items.map(mvCard).join("")}</div>`:"";
   const note="";
   const msg=D.status==="load"?`<p class="meta" style="text-align:center">Loading…</p>`:D.status?`<p class="empty">${esc(D.status)}</p>`:(!items.length?`<p class="empty">Nothing here matches these filters.</p>`:"");
-  const acts=items.length?`<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn pri" data-addall="1">Add all ${items.length} shown</button>${inWl?`<button class="btn del" data-rmall="1">Remove all ${inWl} shown</button>`:""}</div>`:"";
-  el.innerHTML=`<div class="ov" data-lov="1"><div class="dlg lstd" role="dialog" aria-modal="true" aria-label="${esc(D.L.t)}"><button class="btn cl" data-lstclose="1" aria-label="Close">✕</button><div class="dbody nohero"><h2 style="margin:0">${esc(D.L.t)}</h2><p class="meta" style="margin:4px 0 14px">${esc(D.L.d)}</p><div class="dlay">${fSide("lf")}<div class="dmain">${note}${acts}${body}${msg}${D.more&&D.status!=="load"?`<p style="text-align:center;margin-top:16px"><button class="btn pri" data-lstmore="1">Load more</button></p>`:""}</div></div></div></div></div>`;
+  const acts=items.length?`<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn pri" data-addall="1">Add all ${items.length} shown</button>${inWl?`<button class="btn del" data-rmall="1" title="Removes the ${inWl} movie(s) from this list that you added">Remove all added from list</button>`:""}</div>`:"";
+  el.innerHTML=`<div class="ov" data-lov="1"><div class="dlg lstd" role="dialog" aria-modal="true" aria-label="${esc(D.L.t)}"><button class="btn cl" data-lstclose="1" aria-label="Close">✕</button><div class="dbody nohero"><h2 style="margin:0">${esc(D.L.t)}</h2><p class="meta" style="margin:4px 0 2px">${esc(D.L.d)}</p><p class="meta" style="margin:0 0 14px;font-size:.82rem">List provided by ${D.L.src==="mdb"?`<a class="lk" href="https://mdblist.com" target="_blank" rel="noopener">MDBList</a> (a mirror of IMDb’s Top 250 chart)`:`<a class="lk" href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>`}.</p><div class="dlay">${fSide("lf")}<div class="dmain">${note}${acts}${body}${msg}${D.more&&D.status!=="load"?`<p style="text-align:center;margin-top:16px"><button class="btn pri" data-lstmore="1">Load more</button></p>`:""}</div></div></div></div></div>`;
   fFill("lf");
   const n=el.querySelector(".ov");if(n)n.scrollTop=st;
   const c=el.querySelector(".cl");if(c&&!D.focused){c.focus();D.focused=1}
@@ -545,7 +547,7 @@ const ICO={imdb:'<svg viewBox="0 0 40 20" aria-hidden="true"><rect width="40" he
 const LBL={imdb:"IMDb",rt:"Rotten Tomatoes critics",ra:"Rotten Tomatoes audience",lb:"Letterboxd"};
 const rchip=(k,txt,p,sub)=>`<span class="rb" title="${LBL[k]}" aria-label="${LBL[k]} ${txt}"><span class="ico">${ICO[k]}</span><span class="${band(p)}">${txt}</span>${sub?`<small class="meta">${sub}</small>`:""}</span>`;
 const ratsHTML=(d,r)=>{if(!r)return "";return [r.imdb?rchip("imdb",r.imdb.toFixed(1),r.imdb*10,"/10"):"",r.rt!=null?rchip("rt",r.rt+"%",r.rt,"critics"):"",r.ra!=null?rchip("ra",r.ra+"%",r.ra,"audience"):"",r.lb?rchip("lb",r.lb.toFixed(1),r.lb*20,"/5"):""].join("")};
-const COUNTRIES=(()=>{const nm=c=>{try{return new Intl.DisplayNames(["en"],{type:"region"}).of(c)||c}catch(e){return c}};const rest="AR AT AZ BE BO BR BG CL CO CR HR CY CZ DK EC SV EE FI FR DE GR GT HN HK HU IS IN ID IE IL IT JP LT MY MX MD NL NZ MK NO PA PE PH PL PT RO RS SG SK SI ZA KR ES SE CH TH TR UA AE VE VN".split(" ").map(c=>[c,nm(c)]).sort((a,b)=>a[1].localeCompare(b[1]));return [...["US","CA","GB","AU"].map(c=>[c,nm(c)]),...rest]})();
+const COUNTRIES=(()=>{const nm=c=>{try{return new Intl.DisplayNames(["en"],{type:"region"}).of(c)||c}catch(e){return c}};const rest="AR AT AZ BE BO BR BG CL CO CR HR CY CZ DK EC SV EE FI FR DE GR GT HN HK HU IS IN ID IE IL IT JP LT MY MX MD NL NZ MK NO PA PE PH PL PT RO RS SG SK SI ZA KR ES SE CH TH TR UA AE VE VN SA EG LV QA MA".split(" ").map(c=>[c,nm(c)]).sort((a,b)=>a[1].localeCompare(b[1]));return [...["US","CA","GB","AU"].map(c=>[c,nm(c)]),...rest]})();
 const TOPS=[["netflix","Netflix","n"],["prime","Prime Video","p"],["hbo","HBO Max","h"],["disney","Disney+","d"],["hulu","Hulu","u"],["apple","Apple TV","a"],["paramount","Paramount+","m"],["crave","Crave","c"]];
 const TOPAVAIL={AR:"nphdam",AU:"nphdam",AT:"nphdam",AZ:"n",BE:"nphda",BO:"nphd",BR:"nphdam",BG:"nphda",CA:"npdacm",CL:"nphdam",CO:"nphdam",CR:"nphd",HR:"nphd",CY:"npha",CZ:"nphda",DK:"nphda",EC:"nhdm",SV:"nphd",EE:"nhda",FI:"nphda",FR:"nphdam",DE:"nphdam",GR:"npda",GT:"nphd",HN:"nphd",HK:"nphda",HU:"nphda",IS:"nphd",IN:"npa",ID:"npha",IE:"nphdam",IL:"npha",IT:"nphdam",JP:"npda",LT:"nphda",MY:"nphda",MX:"nphdam",MD:"npha",NL:"nphda",NZ:"npda",MK:"nphd",NO:"nphda",PA:"nphdam",PE:"nhdm",PH:"nphda",PL:"nphda",PT:"nphda",RO:"nphd",RS:"nphd",SG:"nphda",SK:"n",SI:"nhd",ZA:"npda",KR:"npda",ES:"nphda",SE:"nphda",CH:"nphdam",TH:"npha",TR:"nphda",UA:"npa",AE:"npa",GB:"nphdam",US:"nphduam",VE:"nphd",VN:"na"};
 const topAvail=()=>TOPS.filter(t=>(TOPAVAIL[S.country]||"").includes(t[2])&&topOK(S.country+"|"+t[0]));
@@ -626,9 +628,21 @@ const whereHTML=d=>{
   const body=grp("Included with subscription",r.flatrate)+grp("Free to watch",[...(r.free||[]),...(r.ads||[])])+grp("Rent",r.rent)+grp("Buy",r.buy);
   return head+(body||`<p class="meta" style="margin:8px 0 0">No streaming options listed for this country.</p>`)+`<p class="meta" style="font-size:.72rem;margin:12px 0 0">Streaming data from <a class="lk" href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</p>`;
 };
-const baseName=n=>(String(n||"").replace(/\s*\(?\b(basic|standard|premium)?\s*with ads\)?/ig,"").replace(/\s*\b(amazon|apple tv|roku premium|hulu)\s+channel$/i,"").replace(/\s+premium plus$/i,"").replace(/\s+premium$/i,"").replace(/\s+/g," ").trim())||String(n||"");
+const BRANDS=[[/^(apple tv|apple itunes)/i,"Apple TV"],[/^(amazon prime video|prime video|amazon video|amazon)/i,"Prime Video"],[/^(disney\+|disney plus)/i,"Disney+"],[/^(paramount\+|paramount plus)/i,"Paramount+"],[/^(hbo max|max)$/i,"HBO Max"],[/^youtube/i,"YouTube"]];
+const baseName=n=>{const b=(String(n||"").replace(/\s*\(?\b(basic|standard|premium)?\s*with ads\)?/ig,"").replace(/\s*\b(amazon|apple tv|roku premium|hulu)\s+channel$/i,"").replace(/\s+premium plus$/i,"").replace(/\s+premium$/i,"").replace(/\s+/g," ").trim())||String(n||"");for(const [re,nm] of BRANDS)if(re.test(b))return nm;return b};
+const BIG=["Netflix","Prime Video","Disney+","Paramount+","Hulu","Crave","HBO Max","Apple TV","Peacock","Tubi","Pluto TV","Starz","MGM+","AMC+","Shudder","Criterion Channel","MUBI","Crunchyroll","Kanopy","Plex"];
+S.svSort=ls.get("pf-svsort")==="az"?"az":"pop";
+const svSorted=a=>{
+  const cmp=(p,q)=>p.b.localeCompare(q.b);
+  if(S.svSort==="az")return [...a].sort(cmp);
+  const big=[],rest=[];a.forEach(x=>{const i=BIG.findIndex(b=>b.toLowerCase()===x.b.toLowerCase());if(i>=0)big.push([i,x]);else rest.push(x)});
+  big.sort((p,q)=>p[0]-q[0]);rest.sort(cmp);
+  return [...big.map(p=>p[1]),...(big.length&&rest.length?[{div:1}]:[]),...rest];
+};
+const svSel=()=>`<select class="svsort" data-svsort="1" aria-label="Sort services"><option value="pop"${S.svSort==="pop"?" selected":""}>Sort: Popular first</option><option value="az"${S.svSort==="az"?" selected":""}>Sort: A–Z</option></select>`;
+const svDiv='<div class="svdiv" role="separator"></div>';
 let plMem={};try{plMem=JSON.parse(ls.get("pf-pl")||"{}")}catch(e){}
-const STORE=/^(google play|youtube|apple itunes|amazon video|fandango at home|vudu|microsoft store|redbox|rakuten|chili|sky store|bookmyshow|itunes)/i;
+const STORE=/^(google play|fandango at home|vudu|microsoft store|redbox|rakuten|chili|sky store|bookmyshow)/i;
 async function loadProvList(){
   const cc=S.country,e=plMem[cc];
   if(e&&Date.now()-e.t<6048e5){S.pl[cc]=e.ids;Object.keys(e.p).forEach(i=>{if(!S.provs[i])S.provs[i]=e.p[i]});if(S.tab==="settings")paintSvc();return}
@@ -650,25 +664,26 @@ function svcGroups(){
   return {g,cnt};
 }
 function svcHTML(){
-  const {g,cnt}=svcGroups(),all=Object.values(g).sort((a,b)=>a.pos-b.pos||b.n-a.n||a.b.localeCompare(b.b));
+  const {g,cnt}=svcGroups(),all=svSorted(Object.values(g));
   if(!all.length)return `<p class="meta" style="margin:0">Loading services for your country…</p>`;
-  const arr=S.svAll?all:all.filter((x,k)=>k<12||x.ids.some(i=>S.svc.includes(i)));
+  const arr=S.svAll?all:all.filter((x,k)=>k<14||(x.ids&&x.ids.some(i=>S.svc.includes(i))));
   const rows=arr.map(x=>{
+    if(x.div)return svDiv;
     const sel=x.ids.filter(i=>S.svc.includes(i)).length,full=sel===x.ids.length,mix=sel>0&&!full,open=S.sx.has(x.b),key=encodeURIComponent(x.b);
     const logo=x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`;
     const vars=x.ids.length>1&&open?`<div class="ckv">${x.ids.map(i=>`<label class="ckl"><input type="checkbox" data-svc="${i}"${S.svc.includes(i)?" checked":""}><span class="grow">${esc((S.provs[i]||{n:"Service "+i}).n)}</span>${cnt[i]?`<span class="meta">${cnt[i]}</span>`:""}</label>`).join("")}</div>`:"";
     return `<div class="ckg"><div class="ckr"><label class="ckl"><input type="checkbox" data-sgrp="${key}"${full?" checked":""}${mix?" data-mixed":""}>${logo}<span class="grow">${esc(x.b)}</span>${x.n?`<span class="meta">${x.n}</span>`:""}</label>${x.ids.length>1?`<button class="sx" data-sx="${key}" aria-expanded="${open}" aria-label="Show ${esc(x.b)} options">${open?"▴":"▾"}</button>`:""}</div>${vars}</div>`}).join("");
-  return `<div class="cklist">${rows}</div>${all.length>arr.length||S.svAll?`<button class="btn sm" data-svall="1" style="margin-top:8px">${S.svAll?"Show fewer":"Show all "+all.length}</button>`:""}`;
+  return `${svSel()}<div class="cklist">${rows}</div>${all.length>arr.length||S.svAll?`<button class="btn sm" data-svall="1" style="margin-top:8px">${S.svAll?"Show fewer":"Show all "+all.length}</button>`:""}`;
 }
 function fsvHTML(){
   const cc=S.country,g={};
   S.items.forEach(x=>{const seen=new Set();((x.prov||{})[cc]||[]).filter(i=>S.svc.includes(i)).forEach(i=>{const p=S.provs[i]||{n:"Service "+i},b=baseName(p.n);if(!seen.has(b)){seen.add(b);const e=g[b]||(g[b]={b,n:0,l:p.l});e.n++}})});
-  const arr=Object.values(g).sort((a,b)=>b.n-a.n||a.b.localeCompare(b.b));
+  const arr=svSorted(Object.values(g));
   S.fgrp=S.fgrp.filter(b=>g[b]);
   const link=`<button class="lk" data-tab="settings">settings page</button>`;
   if(!S.svc.length)return `<p class="meta" style="margin:0">Pick the services you have in the ${link} to filter by them.</p>`;
   if(!arr.length)return `<p class="meta" style="margin:0">None of your movies are on your services yet.</p><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
-  return `<div class="cklist">${arr.map(x=>`<label class="ckl"><input type="checkbox" data-fgrp="${encodeURIComponent(x.b)}"${S.fgrp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span><span class="meta">${x.n}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
+  return `${svSel()}<div class="cklist">${arr.map(x=>x.div?svDiv:`<label class="ckl"><input type="checkbox" data-fgrp="${encodeURIComponent(x.b)}"${S.fgrp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span><span class="meta">${x.n}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
 }
 function settingsView(){
   return `<div class="setp"><h2 style="margin:0 0 14px">Settings</h2>
@@ -691,7 +706,7 @@ async function openDetail(type,id,hist){
   try{S.detail.d=await tm("/"+type+"/"+id,type==="movie"?{append_to_response:"credits,recommendations,videos,images,release_dates,watch/providers",include_image_language:"en,null"}:{append_to_response:"movie_credits"})}catch(e){S.detail.err=1}
   drawModal();const o=document.querySelector(".ov");if(o)o.scrollTop=0;
   const dd=S.detail&&S.detail.d;
-  if(type==="movie"&&dd&&S.omdbOff!==true)fetchRatings(dd.id,dd.imdb_id).then(r=>{if(S.detail&&S.detail.id===id){S.detail.r=r;const el=$("rats");if(el)el.innerHTML=ratsHTML(dd,r)}}).catch(e=>{if(e.message==="503")S.omdbOff=true});
+  if(type==="movie"&&dd&&S.omdbOff!==true)fetchRatings(dd.id,dd.imdb_id).then(r=>{if(S.detail&&S.detail.id===id){S.detail.r=r;const el=$("rats");if(el)el.innerHTML=ratsHTML(dd,r)}}).catch(e=>{if(e.message==="503"||e.message==="429")S.omdbOff=true});
   if(type==="person")loadLatest(id);
   if(type==="movie"&&dd)loadStreaming(dd);
 }
@@ -914,6 +929,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.svsort!==undefined){S.svSort=t.value==="az"?"az":"pop";ls.set("pf-svsort",S.svSort);paintSvc();render();if(S.lst)drawList();return}
   if(t.id==="fg"){S.f.genre=t.value;drawWL()}
   else if(t.id==="fage"){S.f.age=t.value;drawWL()}
   else if(t.id==="ftheatre"){S.f.theatres=t.checked;drawWL()}
