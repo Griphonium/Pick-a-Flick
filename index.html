@@ -171,8 +171,8 @@ main{max-width:1760px;padding:28px clamp(16px,3vw,56px) 60px}
 .pk5 .pk{flex-direction:column;text-align:center;padding:14px;margin:0}
 .pk5 .th{width:100%;height:auto;aspect-ratio:2/3}
 .pk5 .grow{flex:none}
-.wlay{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
-.wlay .filters{grid-template-columns:1fr;position:sticky;top:112px}
+.wlay{display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}
+.wlay .filters{grid-template-columns:1fr;position:sticky;top:112px;max-height:calc(100vh - 128px);overflow-y:auto}
 .wmain .card.row{padding:14px 20px}.wmain .th{width:56px;height:84px}
 .ov{padding:28px}.dlg{max-width:1240px}
 .hero{height:380px}.dbody{padding:0 40px 36px;margin-top:-130px}.dp{width:230px}
@@ -214,7 +214,7 @@ footer a{color:var(--hbhi)}
 .wr:hover{transform:translateY(-2px);border-color:var(--hbhi)}
 .wr .go{color:var(--hbhi);font-weight:700;white-space:nowrap}
 .wr .slg{height:32px;width:auto;max-width:96px}.wr .plogo{width:40px;height:40px}
-.mychip{margin-left:8px;font-size:.68rem;background:var(--hb);color:#fff;border-radius:999px;padding:1px 8px}
+.mychip{white-space:nowrap;display:inline-block;vertical-align:middle;margin-left:8px;font-size:.68rem;background:var(--hb);color:#fff;border-radius:999px;padding:1px 8px}
 .t10{margin-bottom:22px}
 .tc{flex:none;width:150px;text-align:center;display:flex;flex-direction:column;gap:6px}
 .tc .mvb{position:relative}.tc .pp{border-radius:10px}
@@ -252,7 +252,7 @@ footer a{color:var(--hbhi)}
 .ltile b{font-size:1rem;line-height:1.1}.ltile small{opacity:.85}
 .lists{margin-bottom:22px}
 .dlg.lstd{max-width:1100px}
-@media (min-width:1000px){.dlay{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}.dlay .filters{grid-template-columns:1fr;position:sticky;top:112px}.dmain{min-width:0}}
+@media (min-width:1000px){.dlay{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}.dlay .filters{grid-template-columns:1fr;position:sticky;top:112px;max-height:calc(100vh - 128px);overflow-y:auto}.dmain{min-width:0}}
 @media (max-width:480px){#setbtn span{display:none}}
 .btn.on.fresh:hover,.btn.on.fresh:focus-visible{background:var(--surf2);color:var(--mute);border-color:var(--line);filter:none;box-shadow:none}
 .btn.on.fresh:hover .t1,.btn.on.fresh:focus-visible .t1{display:inline}
@@ -264,6 +264,28 @@ footer a{color:var(--hbhi)}
 .lt2{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;margin-top:auto;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .svsort{width:auto;font-size:.8rem;padding:4px 8px;margin:0 0 8px}
 .svdiv{height:3px;border-radius:3px;margin:8px 4px;background:linear-gradient(90deg,var(--hb),var(--hbhi),transparent)}
+.filters{scrollbar-width:thin;scrollbar-color:var(--hb) var(--surf2)}
+.filters::-webkit-scrollbar{width:8px}.filters::-webkit-scrollbar-track{background:var(--surf2);border-radius:8px}
+.filters::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--hb),var(--hbhi));border-radius:8px}
+.filters .cklist{max-height:none;overflow:visible;padding-right:0}
+.cnt{white-space:nowrap;font-size:.78rem}
+@media (min-width:1000px){.lstd .dlay .filters{top:16px;max-height:calc(100vh - 40px)}}
+.pick.pw{padding:0;overflow:hidden;display:block;background:transparent;border-radius:14px}
+.pick.pw .pp{width:100%;border-radius:0;display:block}
+.pick.pw .ovt{border-radius:0;padding:44px 12px 12px}
+.pick.pw .ovt .t{font-size:1.15rem}.pick.pw .ovt .meta{font-size:.85rem}
+.duel .pick.pw{max-width:300px;margin:0 auto}
+.pk5{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-bottom:12px}
+.pk5 .pkt{padding:0;margin:0;position:relative;overflow:hidden;display:block;border:2px solid var(--line);border-radius:12px;background:transparent}
+.pk5 .pkt .pp{width:100%;border-radius:0}.pk5 .pkt .ovt{border-radius:0}
+.pk5 .pkt[aria-pressed="true"]{border-color:var(--hbhi);box-shadow:0 0 0 2px var(--hbhi)}
+.pkt .num{position:absolute;top:8px;left:8px;z-index:2;background:rgba(5,10,30,.85);color:#fff;border:2px dashed rgba(255,255,255,.55)}
+@media (min-width:1000px){.pk5{grid-template-columns:repeat(5,1fr);gap:16px}}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:18px;height:18px;flex:none;margin:0;border:2px solid var(--mute);border-radius:5px;background:var(--bg);display:inline-grid;place-items:center;cursor:pointer;transition:background-color .12s,border-color .12s}
+input[type=checkbox]::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--hb);border-color:var(--hb)}
+input[type=checkbox]:checked::after{opacity:1}
+input[type=checkbox]:indeterminate::after{opacity:1;width:8px;height:0;border-left:0;transform:none}
 @media (max-width:480px){h1{font-size:2.1rem}nav button svg{display:none}}
 </style>
 </head>
@@ -640,6 +662,7 @@ const svSorted=a=>{
   return [...big.map(p=>p[1]),...(big.length&&rest.length?[{div:1}]:[]),...rest];
 };
 const svSel=()=>`<select class="svsort" data-svsort="1" aria-label="Sort services"><option value="pop"${S.svSort==="pop"?" selected":""}>Sort: Popular first</option><option value="az"${S.svSort==="az"?" selected":""}>Sort: A–Z</option></select>`;
+const cntTxt=n=>`${n} movie${n===1?"":"s"} on your watchlist`;
 const svDiv='<div class="svdiv" role="separator"></div>';
 let plMem={};try{plMem=JSON.parse(ls.get("pf-pl")||"{}")}catch(e){}
 const STORE=/^(google play|fandango at home|vudu|microsoft store|redbox|rakuten|chili|sky store|bookmyshow)/i;
@@ -671,8 +694,8 @@ function svcHTML(){
     if(x.div)return svDiv;
     const sel=x.ids.filter(i=>S.svc.includes(i)).length,full=sel===x.ids.length,mix=sel>0&&!full,open=S.sx.has(x.b),key=encodeURIComponent(x.b);
     const logo=x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`;
-    const vars=x.ids.length>1&&open?`<div class="ckv">${x.ids.map(i=>`<label class="ckl"><input type="checkbox" data-svc="${i}"${S.svc.includes(i)?" checked":""}><span class="grow">${esc((S.provs[i]||{n:"Service "+i}).n)}</span>${cnt[i]?`<span class="meta">${cnt[i]}</span>`:""}</label>`).join("")}</div>`:"";
-    return `<div class="ckg"><div class="ckr"><label class="ckl"><input type="checkbox" data-sgrp="${key}"${full?" checked":""}${mix?" data-mixed":""}>${logo}<span class="grow">${esc(x.b)}</span>${x.n?`<span class="meta">${x.n}</span>`:""}</label>${x.ids.length>1?`<button class="sx" data-sx="${key}" aria-expanded="${open}" aria-label="Show ${esc(x.b)} options">${open?"▴":"▾"}</button>`:""}</div>${vars}</div>`}).join("");
+    const vars=x.ids.length>1&&open?`<div class="ckv">${x.ids.map(i=>`<label class="ckl"><input type="checkbox" data-svc="${i}"${S.svc.includes(i)?" checked":""}><span class="grow">${esc((S.provs[i]||{n:"Service "+i}).n)}</span>${cnt[i]?`<span class="meta cnt">${cntTxt(cnt[i])}</span>`:""}</label>`).join("")}</div>`:"";
+    return `<div class="ckg"><div class="ckr"><label class="ckl"><input type="checkbox" data-sgrp="${key}"${full?" checked":""}${mix?" data-mixed":""}>${logo}<span class="grow">${esc(x.b)}</span>${x.n?`<span class="meta cnt">${cntTxt(x.n)}</span>`:""}</label>${x.ids.length>1?`<button class="sx" data-sx="${key}" aria-expanded="${open}" aria-label="Show ${esc(x.b)} options">${open?"▴":"▾"}</button>`:""}</div>${vars}</div>`}).join("");
   return `${svSel()}<div class="cklist">${rows}</div>${all.length>arr.length||S.svAll?`<button class="btn sm" data-svall="1" style="margin-top:8px">${S.svAll?"Show fewer":"Show all "+all.length}</button>`:""}`;
 }
 function fsvHTML(){
@@ -683,7 +706,7 @@ function fsvHTML(){
   const link=`<button class="lk" data-tab="settings">settings page</button>`;
   if(!S.svc.length)return `<p class="meta" style="margin:0">Pick the services you have in the ${link} to filter by them.</p>`;
   if(!arr.length)return `<p class="meta" style="margin:0">None of your movies are on your services yet.</p><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
-  return `${svSel()}<div class="cklist">${arr.map(x=>x.div?svDiv:`<label class="ckl"><input type="checkbox" data-fgrp="${encodeURIComponent(x.b)}"${S.fgrp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span><span class="meta">${x.n}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
+  return `${svSel()}<div class="cklist">${arr.map(x=>x.div?svDiv:`<label class="ckl"><input type="checkbox" data-fgrp="${encodeURIComponent(x.b)}"${S.fgrp.includes(x.b)?" checked":""}>${x.l?`<img src="https://image.tmdb.org/t/p/w92${esc(x.l)}" alt="">`:`<span class="nologo"></span>`}<span class="grow">${esc(x.b)}</span><span class="meta cnt">${cntTxt(x.n)}</span></label>`).join("")}</div><p class="meta" style="margin:8px 0 0">Add more of your streaming services in the ${link}.</p>`;
 }
 function settingsView(){
   return `<div class="setp"><h2 style="margin:0 0 14px">Settings</h2>
@@ -784,12 +807,12 @@ function rankView(){
   const by=id=>S.items.find(x=>x.id===id);
   if(S.mode==="duel"){
     if(!S.pair||S.pair.some(id=>!by(id)))S.pair=pickGroup(2);
-    const side=x=>`<div><button class="pick" data-win="${x.id}">${img(x.poster,"pp")}<span class="t">${esc(x.name)}</span><span class="meta">${esc(x.year)}</span></button><button class="btn sm x" data-rm="${x.id}" style="margin-top:6px;width:100%">Remove</button></div>`;
+    const side=x=>`<div><button class="pick pw" data-win="${x.id}">${img(x.poster,"pp")}<span class="ovt"><span class="t">${esc(x.name)}</span><span class="meta">${esc(x.year)}</span></span></button><button class="btn sm x" data-rm="${x.id}" style="margin-top:6px;width:100%">Remove</button></div>`;
     const [a,b]=S.pair.map(by);
     return h+`<h2 style="margin:0;font-size:1.15rem;text-align:center">Which movie would you rather watch?</h2><div class="duel">${side(a)}<div class="vs">or</div>${side(b)}</div><div class="row ctr"><button class="btn" data-tie="1">Tie</button><button class="btn" data-skip="1">Skip</button></div>${bar}`;
   }
   if(!S.five||S.five.some(id=>!by(id)))S.five=pickGroup(5),S.picks=[];
-  h+=`<h2 style="margin:0 0 10px;font-size:1.15rem;text-align:center">Tap your 5 in order, best first</h2><div class="pk5">`+S.five.map(by).map(x=>{const i=S.picks.indexOf(x.id);return `<button class="card row pk" data-pick="${x.id}" aria-pressed="${i>=0}"><span class="num">${i>=0?i+1:""}</span>${img(x.poster,"th")}<span class="grow"><span class="t">${esc(x.name)}</span><br><span class="meta">${esc(meta(x))}${rowRats(x)}</span></span></button>`}).join("")+`</div>`;
+  h+=`<h2 style="margin:0 0 10px;font-size:1.15rem;text-align:center">Tap your 5 in order, best first</h2><div class="pk5">`+S.five.map(by).map(x=>{const i=S.picks.indexOf(x.id);return `<button class="pk pkt pw" data-pick="${x.id}" aria-pressed="${i>=0}"><span class="num">${i>=0?i+1:""}</span>${img(x.poster,"pp")}<span class="ovt"><span class="t">${esc(x.name)}</span><span class="meta">${esc(x.year||"")}</span></span></button>`}).join("")+`</div>`;
   return h+`<div class="row ctr"><button class="btn pri" data-lock="1" ${S.picks.length<5?"disabled":""}>Lock in ranking</button><button class="btn" data-clearpicks="1">Reset</button><button class="btn" data-skip5="1">Skip</button></div>${bar}`;
 }
 const canDrag=()=>S.f.sort==="rank"&&!S.f.genre&&S.f.lo===0&&S.f.hi===180&&!S.f.rate&&!S.fgrp.length&&!S.f.theatres&&!S.f.age;
